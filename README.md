@@ -63,8 +63,9 @@ flutter test
 
 ## Veli portalından aktarım (tek seferlik)
 
-1. Uygulamanın veritabanını yedekle (Mac: uygulama kapalıyken
-   `~/Library/Containers/<uygulama>/Data/Documents/merve_asistan.sqlite`).
+1. Uygulama kapalıyken veritabanını yedekle (Mac:
+   `~/Library/Containers/<uygulama>/Data/Documents/merve_asistan.sqlite`,
+   Windows: `Belgeler\merve_asistan.sqlite`).
 2. Supabase → SQL Editor → `tools/portal_export.sql` dosyasının tamamını
    yapıştır → Run. Sorgu yalnızca okur.
 3. Sonucu **Download CSV** ile indir.
