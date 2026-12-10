@@ -127,6 +127,21 @@ class ChildDocuments extends Table {
   Set<Column> get primaryKey => {childId, kind};
 }
 
+/// Çocuğun sağlık bilgileri (özel nitelikli veri). Veli portalındaki
+/// `child_health` ile aynı alanlar. Yapay zekâya hiçbir zaman gitmez.
+class ChildHealth extends Table {
+  TextColumn get childId =>
+      text().references(Children, #id, onDelete: KeyAction.cascade)();
+  TextColumn get medicalHistory => text().withDefault(const Constant(''))();
+  TextColumn get allergies => text().withDefault(const Constant(''))();
+  TextColumn get medications => text().withDefault(const Constant(''))();
+  TextColumn get referringMd => text().withDefault(const Constant(''))();
+  TextColumn get assessmentSummary => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {childId};
+}
+
 /// Takvimde gösterilecek randevu + varsa çocuğun adı.
 class AppointmentView {
   AppointmentView(this.appointment, this.child);
@@ -155,6 +170,7 @@ class DocumentRow {
     Children,
     Appointments,
     ChildDocuments,
+    ChildHealth,
     Prices,
     Packages,
     Payments,
@@ -166,7 +182,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'merve_asistan'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -176,6 +192,9 @@ class AppDatabase extends _$AppDatabase {
         await into(prices)
             .insert(PricesCompanion.insert(kind: k, amount: k.defaultAmount));
       }
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(childHealth);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -226,6 +245,10 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> updateChild(ChildrenData child) =>
       update(children).replace(child);
+
+  Stream<ChildHealthData?> watchHealth(String childId) => (select(
+    childHealth,
+  )..where((h) => h.childId.equals(childId))).watchSingleOrNull();
 
   // --------------------------------------------------------------- Randevular
 

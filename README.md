@@ -39,3 +39,18 @@ flutter test
 - Seans "yapıldı" olunca çocuğun en eski, yeri olan paketinden düşer; paket
   yoksa güncel tek seans fiyatı yazılır. Değerlendirme, başlangıç paketine dahildir.
 - Bakiye = paketler + paket dışı ücretler − ödemeler.
+
+## Veli portalından aktarım (tek seferlik)
+
+1. Uygulamanın veritabanını yedekle (Mac: uygulama kapalıyken
+   `~/Library/Containers/<uygulama>/Data/Documents/merve_asistan.sqlite`).
+2. Supabase → SQL Editor → `tools/portal_export.sql` dosyasının tamamını
+   yapıştır → Run. Sorgu yalnızca okur.
+3. Sonucu **Download CSV** ile indir.
+4. Uygulamada Ayarlar → **Veli portalından içe aktar** → dosyayı seç.
+   Önizlemeyi kontrol et, **Aktar**.
+5. İndirilen dosyada sağlık bilgisi var: aktardıktan sonra sil.
+
+Kimlikler portalla aynıdır; aynı dosya tekrar yüklenirse yalnızca yeni
+kayıtlar eklenir. Her yeni çocuğun bakiyesi portaldakiyle tutmazsa hiçbir
+şey yazılmaz. Ev programı, içerikler ve mesajlar aktarılmaz.

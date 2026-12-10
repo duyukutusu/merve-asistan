@@ -261,6 +261,8 @@ class ChildDetailPage extends StatelessWidget {
               const SizedBox(height: 16),
               _AccountSummary(childId: k.id),
               const SizedBox(height: 16),
+              if (k.notes.isNotEmpty) _Section('Notlar', child: Text(k.notes)),
+              _HealthSection(childId: k.id),
               _Section('Belgeler', child: DocumentChecklist(childId: k.id)),
               _Section('Paketler', child: _PackageList(childId: k.id)),
               _Section('Ödemeler', child: _PaymentList(childId: k.id)),
@@ -289,6 +291,37 @@ class _Section extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Sağlık bilgileri (portaldan gelir); kayıt yoksa hiç görünmez.
+class _HealthSection extends StatelessWidget {
+  const _HealthSection({required this.childId});
+  final String childId;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<ChildHealthData?>(
+      stream: DbScope.of(context).watchHealth(childId),
+      builder: (context, snap) {
+        final h = snap.data;
+        if (h == null) return const SizedBox.shrink();
+        final rows = {
+          'Öykü': h.medicalHistory,
+          'Alerjiler': h.allergies,
+          'İlaçlar': h.medications,
+          'Yönlendiren hekim': h.referringMd,
+          'Değerlendirme özeti': h.assessmentSummary,
+        }.entries.where((e) => e.value.isNotEmpty);
+        return _Section(
+          'Sağlık',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final e in rows) Text('${e.key}: ${e.value}')],
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _AccountSummary extends StatelessWidget {

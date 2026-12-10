@@ -1555,6 +1555,441 @@ class ChildDocumentsCompanion extends UpdateCompanion<ChildDocument> {
   }
 }
 
+class $ChildHealthTable extends ChildHealth
+    with TableInfo<$ChildHealthTable, ChildHealthData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChildHealthTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _childIdMeta = const VerificationMeta(
+    'childId',
+  );
+  @override
+  late final GeneratedColumn<String> childId = GeneratedColumn<String>(
+    'child_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES children (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _medicalHistoryMeta = const VerificationMeta(
+    'medicalHistory',
+  );
+  @override
+  late final GeneratedColumn<String> medicalHistory = GeneratedColumn<String>(
+    'medical_history',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _allergiesMeta = const VerificationMeta(
+    'allergies',
+  );
+  @override
+  late final GeneratedColumn<String> allergies = GeneratedColumn<String>(
+    'allergies',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _medicationsMeta = const VerificationMeta(
+    'medications',
+  );
+  @override
+  late final GeneratedColumn<String> medications = GeneratedColumn<String>(
+    'medications',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _referringMdMeta = const VerificationMeta(
+    'referringMd',
+  );
+  @override
+  late final GeneratedColumn<String> referringMd = GeneratedColumn<String>(
+    'referring_md',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _assessmentSummaryMeta = const VerificationMeta(
+    'assessmentSummary',
+  );
+  @override
+  late final GeneratedColumn<String> assessmentSummary =
+      GeneratedColumn<String>(
+        'assessment_summary',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    childId,
+    medicalHistory,
+    allergies,
+    medications,
+    referringMd,
+    assessmentSummary,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'child_health';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChildHealthData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('child_id')) {
+      context.handle(
+        _childIdMeta,
+        childId.isAcceptableOrUnknown(data['child_id']!, _childIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_childIdMeta);
+    }
+    if (data.containsKey('medical_history')) {
+      context.handle(
+        _medicalHistoryMeta,
+        medicalHistory.isAcceptableOrUnknown(
+          data['medical_history']!,
+          _medicalHistoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('allergies')) {
+      context.handle(
+        _allergiesMeta,
+        allergies.isAcceptableOrUnknown(data['allergies']!, _allergiesMeta),
+      );
+    }
+    if (data.containsKey('medications')) {
+      context.handle(
+        _medicationsMeta,
+        medications.isAcceptableOrUnknown(
+          data['medications']!,
+          _medicationsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('referring_md')) {
+      context.handle(
+        _referringMdMeta,
+        referringMd.isAcceptableOrUnknown(
+          data['referring_md']!,
+          _referringMdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('assessment_summary')) {
+      context.handle(
+        _assessmentSummaryMeta,
+        assessmentSummary.isAcceptableOrUnknown(
+          data['assessment_summary']!,
+          _assessmentSummaryMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {childId};
+  @override
+  ChildHealthData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChildHealthData(
+      childId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}child_id'],
+      )!,
+      medicalHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}medical_history'],
+      )!,
+      allergies: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}allergies'],
+      )!,
+      medications: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}medications'],
+      )!,
+      referringMd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}referring_md'],
+      )!,
+      assessmentSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assessment_summary'],
+      )!,
+    );
+  }
+
+  @override
+  $ChildHealthTable createAlias(String alias) {
+    return $ChildHealthTable(attachedDatabase, alias);
+  }
+}
+
+class ChildHealthData extends DataClass implements Insertable<ChildHealthData> {
+  final String childId;
+  final String medicalHistory;
+  final String allergies;
+  final String medications;
+  final String referringMd;
+  final String assessmentSummary;
+  const ChildHealthData({
+    required this.childId,
+    required this.medicalHistory,
+    required this.allergies,
+    required this.medications,
+    required this.referringMd,
+    required this.assessmentSummary,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['child_id'] = Variable<String>(childId);
+    map['medical_history'] = Variable<String>(medicalHistory);
+    map['allergies'] = Variable<String>(allergies);
+    map['medications'] = Variable<String>(medications);
+    map['referring_md'] = Variable<String>(referringMd);
+    map['assessment_summary'] = Variable<String>(assessmentSummary);
+    return map;
+  }
+
+  ChildHealthCompanion toCompanion(bool nullToAbsent) {
+    return ChildHealthCompanion(
+      childId: Value(childId),
+      medicalHistory: Value(medicalHistory),
+      allergies: Value(allergies),
+      medications: Value(medications),
+      referringMd: Value(referringMd),
+      assessmentSummary: Value(assessmentSummary),
+    );
+  }
+
+  factory ChildHealthData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChildHealthData(
+      childId: serializer.fromJson<String>(json['childId']),
+      medicalHistory: serializer.fromJson<String>(json['medicalHistory']),
+      allergies: serializer.fromJson<String>(json['allergies']),
+      medications: serializer.fromJson<String>(json['medications']),
+      referringMd: serializer.fromJson<String>(json['referringMd']),
+      assessmentSummary: serializer.fromJson<String>(json['assessmentSummary']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'childId': serializer.toJson<String>(childId),
+      'medicalHistory': serializer.toJson<String>(medicalHistory),
+      'allergies': serializer.toJson<String>(allergies),
+      'medications': serializer.toJson<String>(medications),
+      'referringMd': serializer.toJson<String>(referringMd),
+      'assessmentSummary': serializer.toJson<String>(assessmentSummary),
+    };
+  }
+
+  ChildHealthData copyWith({
+    String? childId,
+    String? medicalHistory,
+    String? allergies,
+    String? medications,
+    String? referringMd,
+    String? assessmentSummary,
+  }) => ChildHealthData(
+    childId: childId ?? this.childId,
+    medicalHistory: medicalHistory ?? this.medicalHistory,
+    allergies: allergies ?? this.allergies,
+    medications: medications ?? this.medications,
+    referringMd: referringMd ?? this.referringMd,
+    assessmentSummary: assessmentSummary ?? this.assessmentSummary,
+  );
+  ChildHealthData copyWithCompanion(ChildHealthCompanion data) {
+    return ChildHealthData(
+      childId: data.childId.present ? data.childId.value : this.childId,
+      medicalHistory: data.medicalHistory.present
+          ? data.medicalHistory.value
+          : this.medicalHistory,
+      allergies: data.allergies.present ? data.allergies.value : this.allergies,
+      medications: data.medications.present
+          ? data.medications.value
+          : this.medications,
+      referringMd: data.referringMd.present
+          ? data.referringMd.value
+          : this.referringMd,
+      assessmentSummary: data.assessmentSummary.present
+          ? data.assessmentSummary.value
+          : this.assessmentSummary,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChildHealthData(')
+          ..write('childId: $childId, ')
+          ..write('medicalHistory: $medicalHistory, ')
+          ..write('allergies: $allergies, ')
+          ..write('medications: $medications, ')
+          ..write('referringMd: $referringMd, ')
+          ..write('assessmentSummary: $assessmentSummary')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    childId,
+    medicalHistory,
+    allergies,
+    medications,
+    referringMd,
+    assessmentSummary,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChildHealthData &&
+          other.childId == this.childId &&
+          other.medicalHistory == this.medicalHistory &&
+          other.allergies == this.allergies &&
+          other.medications == this.medications &&
+          other.referringMd == this.referringMd &&
+          other.assessmentSummary == this.assessmentSummary);
+}
+
+class ChildHealthCompanion extends UpdateCompanion<ChildHealthData> {
+  final Value<String> childId;
+  final Value<String> medicalHistory;
+  final Value<String> allergies;
+  final Value<String> medications;
+  final Value<String> referringMd;
+  final Value<String> assessmentSummary;
+  final Value<int> rowid;
+  const ChildHealthCompanion({
+    this.childId = const Value.absent(),
+    this.medicalHistory = const Value.absent(),
+    this.allergies = const Value.absent(),
+    this.medications = const Value.absent(),
+    this.referringMd = const Value.absent(),
+    this.assessmentSummary = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChildHealthCompanion.insert({
+    required String childId,
+    this.medicalHistory = const Value.absent(),
+    this.allergies = const Value.absent(),
+    this.medications = const Value.absent(),
+    this.referringMd = const Value.absent(),
+    this.assessmentSummary = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : childId = Value(childId);
+  static Insertable<ChildHealthData> custom({
+    Expression<String>? childId,
+    Expression<String>? medicalHistory,
+    Expression<String>? allergies,
+    Expression<String>? medications,
+    Expression<String>? referringMd,
+    Expression<String>? assessmentSummary,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (childId != null) 'child_id': childId,
+      if (medicalHistory != null) 'medical_history': medicalHistory,
+      if (allergies != null) 'allergies': allergies,
+      if (medications != null) 'medications': medications,
+      if (referringMd != null) 'referring_md': referringMd,
+      if (assessmentSummary != null) 'assessment_summary': assessmentSummary,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChildHealthCompanion copyWith({
+    Value<String>? childId,
+    Value<String>? medicalHistory,
+    Value<String>? allergies,
+    Value<String>? medications,
+    Value<String>? referringMd,
+    Value<String>? assessmentSummary,
+    Value<int>? rowid,
+  }) {
+    return ChildHealthCompanion(
+      childId: childId ?? this.childId,
+      medicalHistory: medicalHistory ?? this.medicalHistory,
+      allergies: allergies ?? this.allergies,
+      medications: medications ?? this.medications,
+      referringMd: referringMd ?? this.referringMd,
+      assessmentSummary: assessmentSummary ?? this.assessmentSummary,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (childId.present) {
+      map['child_id'] = Variable<String>(childId.value);
+    }
+    if (medicalHistory.present) {
+      map['medical_history'] = Variable<String>(medicalHistory.value);
+    }
+    if (allergies.present) {
+      map['allergies'] = Variable<String>(allergies.value);
+    }
+    if (medications.present) {
+      map['medications'] = Variable<String>(medications.value);
+    }
+    if (referringMd.present) {
+      map['referring_md'] = Variable<String>(referringMd.value);
+    }
+    if (assessmentSummary.present) {
+      map['assessment_summary'] = Variable<String>(assessmentSummary.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChildHealthCompanion(')
+          ..write('childId: $childId, ')
+          ..write('medicalHistory: $medicalHistory, ')
+          ..write('allergies: $allergies, ')
+          ..write('medications: $medications, ')
+          ..write('referringMd: $referringMd, ')
+          ..write('assessmentSummary: $assessmentSummary, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PricesTable extends Prices with TableInfo<$PricesTable, Price> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -3007,6 +3442,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ChildrenTable children = $ChildrenTable(this);
   late final $AppointmentsTable appointments = $AppointmentsTable(this);
   late final $ChildDocumentsTable childDocuments = $ChildDocumentsTable(this);
+  late final $ChildHealthTable childHealth = $ChildHealthTable(this);
   late final $PricesTable prices = $PricesTable(this);
   late final $PackagesTable packages = $PackagesTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
@@ -3019,6 +3455,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     children,
     appointments,
     childDocuments,
+    childHealth,
     prices,
     packages,
     payments,
@@ -3039,6 +3476,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('child_documents', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'children',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('child_health', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -3119,6 +3563,24 @@ final class $$ChildrenTableReferences
     ).filter((f) => f.childId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_childDocumentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ChildHealthTable, List<ChildHealthData>>
+  _childHealthRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.childHealth,
+    aliasName: 'children__id__child_health__child_id',
+  );
+
+  $$ChildHealthTableProcessedTableManager get childHealthRefs {
+    final manager = $$ChildHealthTableTableManager(
+      $_db,
+      $_db.childHealth,
+    ).filter((f) => f.childId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_childHealthRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3264,6 +3726,31 @@ class $$ChildrenTableFilterComposer
           }) => $$ChildDocumentsTableFilterComposer(
             $db: $db,
             $table: $db.childDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> childHealthRefs(
+    Expression<bool> Function($$ChildHealthTableFilterComposer f) f,
+  ) {
+    final $$ChildHealthTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.childHealth,
+      getReferencedColumn: (t) => t.childId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildHealthTableFilterComposer(
+            $db: $db,
+            $table: $db.childHealth,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3477,6 +3964,31 @@ class $$ChildrenTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> childHealthRefs<T extends Object>(
+    Expression<T> Function($$ChildHealthTableAnnotationComposer a) f,
+  ) {
+    final $$ChildHealthTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.childHealth,
+      getReferencedColumn: (t) => t.childId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildHealthTableAnnotationComposer(
+            $db: $db,
+            $table: $db.childHealth,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> packagesRefs<T extends Object>(
     Expression<T> Function($$PackagesTableAnnotationComposer a) f,
   ) {
@@ -3544,6 +4056,7 @@ class $$ChildrenTableTableManager
           PrefetchHooks Function({
             bool appointmentsRefs,
             bool childDocumentsRefs,
+            bool childHealthRefs,
             bool packagesRefs,
             bool paymentsRefs,
           })
@@ -3623,6 +4136,7 @@ class $$ChildrenTableTableManager
               ({
                 appointmentsRefs = false,
                 childDocumentsRefs = false,
+                childHealthRefs = false,
                 packagesRefs = false,
                 paymentsRefs = false,
               }) {
@@ -3631,6 +4145,7 @@ class $$ChildrenTableTableManager
                   explicitlyWatchedTables: [
                     if (appointmentsRefs) db.appointments,
                     if (childDocumentsRefs) db.childDocuments,
+                    if (childHealthRefs) db.childHealth,
                     if (packagesRefs) db.packages,
                     if (paymentsRefs) db.payments,
                   ],
@@ -3673,6 +4188,26 @@ class $$ChildrenTableTableManager
                                 table,
                                 p0,
                               ).childDocumentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'child_id',
+                          typedResults: items,
+                        ),
+                      if (childHealthRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ChildrenData,
+                          $ChildrenTable,
+                          ChildHealthData,
+                          $ChildHealthTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChildrenTableReferences
+                              ._childHealthRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChildrenTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).childHealthRefs,
                           currentColumn: 'id',
                           referencedColumn: 'child_id',
                           typedResults: items,
@@ -3740,6 +4275,7 @@ typedef $$ChildrenTableProcessedTableManager =
       PrefetchHooks Function({
         bool appointmentsRefs,
         bool childDocumentsRefs,
+        bool childHealthRefs,
         bool packagesRefs,
         bool paymentsRefs,
       })
@@ -4460,6 +4996,348 @@ typedef $$ChildDocumentsTableProcessedTableManager =
       $$ChildDocumentsTableUpdateCompanionBuilder,
       (ChildDocument, $$ChildDocumentsTableReferences),
       ChildDocument,
+      PrefetchHooks Function({bool childId})
+    >;
+typedef $$ChildHealthTableCreateCompanionBuilder =
+    ChildHealthCompanion Function({
+      required String childId,
+      Value<String> medicalHistory,
+      Value<String> allergies,
+      Value<String> medications,
+      Value<String> referringMd,
+      Value<String> assessmentSummary,
+      Value<int> rowid,
+    });
+typedef $$ChildHealthTableUpdateCompanionBuilder =
+    ChildHealthCompanion Function({
+      Value<String> childId,
+      Value<String> medicalHistory,
+      Value<String> allergies,
+      Value<String> medications,
+      Value<String> referringMd,
+      Value<String> assessmentSummary,
+      Value<int> rowid,
+    });
+
+final class $$ChildHealthTableReferences
+    extends BaseReferences<_$AppDatabase, $ChildHealthTable, ChildHealthData> {
+  $$ChildHealthTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ChildrenTable _childIdTable(_$AppDatabase db) =>
+      db.children.createAlias('child_health__child_id__children__id');
+
+  $$ChildrenTableProcessedTableManager get childId {
+    final $_column = $_itemColumn<String>('child_id')!;
+
+    final manager = $$ChildrenTableTableManager(
+      $_db,
+      $_db.children,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_childIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ChildHealthTableFilterComposer
+    extends Composer<_$AppDatabase, $ChildHealthTable> {
+  $$ChildHealthTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get medicalHistory => $composableBuilder(
+    column: $table.medicalHistory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get allergies => $composableBuilder(
+    column: $table.allergies,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get medications => $composableBuilder(
+    column: $table.medications,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get referringMd => $composableBuilder(
+    column: $table.referringMd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assessmentSummary => $composableBuilder(
+    column: $table.assessmentSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ChildrenTableFilterComposer get childId {
+    final $$ChildrenTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.childId,
+      referencedTable: $db.children,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildrenTableFilterComposer(
+            $db: $db,
+            $table: $db.children,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChildHealthTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChildHealthTable> {
+  $$ChildHealthTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get medicalHistory => $composableBuilder(
+    column: $table.medicalHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get allergies => $composableBuilder(
+    column: $table.allergies,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get medications => $composableBuilder(
+    column: $table.medications,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get referringMd => $composableBuilder(
+    column: $table.referringMd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assessmentSummary => $composableBuilder(
+    column: $table.assessmentSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ChildrenTableOrderingComposer get childId {
+    final $$ChildrenTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.childId,
+      referencedTable: $db.children,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildrenTableOrderingComposer(
+            $db: $db,
+            $table: $db.children,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChildHealthTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChildHealthTable> {
+  $$ChildHealthTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get medicalHistory => $composableBuilder(
+    column: $table.medicalHistory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get allergies =>
+      $composableBuilder(column: $table.allergies, builder: (column) => column);
+
+  GeneratedColumn<String> get medications => $composableBuilder(
+    column: $table.medications,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get referringMd => $composableBuilder(
+    column: $table.referringMd,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get assessmentSummary => $composableBuilder(
+    column: $table.assessmentSummary,
+    builder: (column) => column,
+  );
+
+  $$ChildrenTableAnnotationComposer get childId {
+    final $$ChildrenTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.childId,
+      referencedTable: $db.children,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChildrenTableAnnotationComposer(
+            $db: $db,
+            $table: $db.children,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChildHealthTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChildHealthTable,
+          ChildHealthData,
+          $$ChildHealthTableFilterComposer,
+          $$ChildHealthTableOrderingComposer,
+          $$ChildHealthTableAnnotationComposer,
+          $$ChildHealthTableCreateCompanionBuilder,
+          $$ChildHealthTableUpdateCompanionBuilder,
+          (ChildHealthData, $$ChildHealthTableReferences),
+          ChildHealthData,
+          PrefetchHooks Function({bool childId})
+        > {
+  $$ChildHealthTableTableManager(_$AppDatabase db, $ChildHealthTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChildHealthTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChildHealthTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChildHealthTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> childId = const Value.absent(),
+                Value<String> medicalHistory = const Value.absent(),
+                Value<String> allergies = const Value.absent(),
+                Value<String> medications = const Value.absent(),
+                Value<String> referringMd = const Value.absent(),
+                Value<String> assessmentSummary = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChildHealthCompanion(
+                childId: childId,
+                medicalHistory: medicalHistory,
+                allergies: allergies,
+                medications: medications,
+                referringMd: referringMd,
+                assessmentSummary: assessmentSummary,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String childId,
+                Value<String> medicalHistory = const Value.absent(),
+                Value<String> allergies = const Value.absent(),
+                Value<String> medications = const Value.absent(),
+                Value<String> referringMd = const Value.absent(),
+                Value<String> assessmentSummary = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChildHealthCompanion.insert(
+                childId: childId,
+                medicalHistory: medicalHistory,
+                allergies: allergies,
+                medications: medications,
+                referringMd: referringMd,
+                assessmentSummary: assessmentSummary,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChildHealthTable, ChildHealthData>(table),
+                  $$ChildHealthTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({childId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (childId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.childId,
+                        referencedTable: $$ChildHealthTableReferences
+                            ._childIdTable(db),
+                        referencedColumn: $$ChildHealthTableReferences
+                            ._childIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ChildHealthTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChildHealthTable,
+      ChildHealthData,
+      $$ChildHealthTableFilterComposer,
+      $$ChildHealthTableOrderingComposer,
+      $$ChildHealthTableAnnotationComposer,
+      $$ChildHealthTableCreateCompanionBuilder,
+      $$ChildHealthTableUpdateCompanionBuilder,
+      (ChildHealthData, $$ChildHealthTableReferences),
+      ChildHealthData,
       PrefetchHooks Function({bool childId})
     >;
 typedef $$PricesTableCreateCompanionBuilder = PricesCompanion Function({
@@ -5495,6 +6373,8 @@ class $AppDatabaseManager {
       $$AppointmentsTableTableManager(_db, _db.appointments);
   $$ChildDocumentsTableTableManager get childDocuments =>
       $$ChildDocumentsTableTableManager(_db, _db.childDocuments);
+  $$ChildHealthTableTableManager get childHealth =>
+      $$ChildHealthTableTableManager(_db, _db.childHealth);
   $$PricesTableTableManager get prices =>
       $$PricesTableTableManager(_db, _db.prices);
   $$PackagesTableTableManager get packages =>
