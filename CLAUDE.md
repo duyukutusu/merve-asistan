@@ -12,6 +12,15 @@ Veli portalı ayrı repodadır (mervesecildisonmez/platform); şema adları onun
 5. **SPM-P madde metinleri repoya girmez** (telifli ölçek, repo herkese açık olabilir); yalnızca madde numarası ve puanlar.
 6. Şema değişikliği = `schemaVersion` artışı + migration + test.
 
+## Kodlama ilkeleri
+
+[andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) ilkelerinden uyarlandı.
+
+1. **Önce düşün.** Varsayımları yaz. Bir istek birden fazla şekilde okunabiliyorsa seçenekleri göster ve daha basit bir yol varsa söyle. Emin olmadığın yerde dur ve sor.
+2. **Önce sadelik.** Sorunu çözen en az kodu yaz. İstenmemiş özellik, tek yerde kullanılan soyutlama, istenmemiş ayar ya da olamayacak durumlar için hata yakalama ekleme. Merve'nin ekranı da aynı kurala uyar: bir işi en az dokunuşla bitir.
+3. **Cerrahi değişiklik.** Yalnızca işin gerektirdiği yere dokun. Yandaki kodu yeniden düzenleme ya da biçimlendirme, mevcut stile uy. İlgisiz ölü kod görürsen silme, söyle. Sadece kendi değişikliğinin boşta bıraktığı import ve fonksiyonları kaldır.
+4. **Hedefe göre yürüt.** İşi doğrulanabilir hedeflere çevir: hata düzeltmeden önce onu yakalayan testi yaz. Çok adımlı işte her adımın nasıl doğrulanacağını baştan yaz, kontroller geçene kadar devam et.
+
 ## Dil ve erişilebilirlik
 
 - Arayüz Türkçe; kod ve tablo adları İngilizce veya ASCII Türkçe.
