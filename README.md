@@ -2,7 +2,7 @@
 
 Ergoterapist Merve Seçildi Sönmez'in günlük işlerini (takvim, aile belgeleri,
 paket ve ödeme takibi; ileride ev ödevi programı ve asistan) yöneten yerel
-uygulama. Flutter ile yazılır; önce macOS ve iOS, ileride Android, Windows ve web.
+uygulama. Flutter ile yazılır; macOS, iOS ve Windows. İleride Android ve web.
 
 Veriler cihazda SQLite'ta durur (drift). Sunucu yoktur.
 
@@ -13,6 +13,27 @@ flutter pub get
 flutter run -d macos          # Mac uygulaması
 flutter run -d <iphone-id>    # iPhone (Xcode + Apple Geliştirici hesabı gerekir)
 ```
+
+## Çalıştırma (Windows)
+
+Bir kez kurulum:
+
+1. [Git for Windows](https://git-scm.com/download/win) kurun.
+2. [Visual Studio 2022 Community](https://visualstudio.microsoft.com/) kurun; kurulumda **"Desktop development with C++"** iş yükünü seçin.
+3. [Flutter SDK](https://docs.flutter.dev/get-started/install/windows/desktop) zip'ini `C:\src\flutter` içine açın ve `C:\src\flutter\bin` yolunu PATH'e ekleyin.
+4. Ayarlar → Sistem → Geliştiriciler için → **Geliştirici Modu**'nu açın (eklentiler sembolik bağlantı ister).
+5. Yeni bir PowerShell açıp `flutter doctor` çalıştırın; "Windows" ve "Visual Studio" satırları yeşil olmalı.
+
+Sonra:
+
+```powershell
+git clone https://github.com/duyukutusu/merve-asistan
+cd merve-asistan
+flutter pub get
+flutter run -d windows
+```
+
+Windows'ta sesli komut için Windows'un kendi dikte özelliği kullanılır: metin kutusuna tıklayıp **Win + H**.
 
 ## Geliştirme
 
