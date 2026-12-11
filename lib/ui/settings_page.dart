@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/enums.dart';
 import '../data/portal_import.dart';
+import 'assistant_page.dart';
 import 'common.dart';
 
 /// Fiyat listesi ve kurallar. Fiyat değişikliği yalnızca bundan sonra
@@ -39,6 +40,14 @@ class SettingsPage extends StatelessWidget {
                 _NoShowSwitch(initial: snap.data ?? false),
           ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.key),
+            title: const Text('Claude API anahtarı'),
+            subtitle: const Text(
+              'Asistan için gerekli; cihazın güvenli deposunda saklanır',
+            ),
+            onTap: () => showApiKeyDialog(context),
+          ),
           ListTile(
             leading: const Icon(Icons.download),
             title: const Text('Veli portalından içe aktar'),

@@ -55,6 +55,19 @@ flutter test
 - **Ayarlar:** fiyat listesi (zam yalnızca yeni paketleri etkiler), gelinmeyen
   seansın paketten düşüp düşmeyeceği (varsayılan: düşmez).
 
+## Asistan (sesli komut)
+
+Açılış ekranı. Merve konuşur (Mac/iPhone: **Konuş** tuşu; Windows: **Konuş** ya da metin
+kutusunda **Win + H**) ya da yazar, **Gönder**'e basar (Ctrl/⌘ + Enter).
+
+1. Cümledeki çocuk adları cihazda koda çevrilir (`Ali` → `C-001`, kayıtsız ad → `KISI-1`).
+2. Claude (`claude-opus-5-5`) komutu araç çağrılarına böler. Yazma araçları yalnızca
+   öneri üretir; okuma araçları (randevu listesi, çocuk özeti) kimliksiz veri döner.
+3. Öneriler onay listesinde görünür; Merve **Onayla** deyince uygulanır.
+
+API anahtarı: Ayarlar → Claude API anahtarı (işletim sisteminin güvenli deposunda saklanır).
+Geliştirmede `ANTHROPIC_API_KEY` ortam değişkeni de okunur.
+
 ## Ücret kuralları
 
 - Paketler seans bazlıdır, süre sınırı yoktur. Satış anındaki fiyat saklanır.
