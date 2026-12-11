@@ -1,8 +1,12 @@
 // drift sütun tanımlarında check() içinde kendi getter'ına başvurmak olağandır.
 // ignore_for_file: recursive_getters
 
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'enums.dart';
@@ -142,6 +146,29 @@ class ChildHealth extends Table {
   Set<Column> get primaryKey => {childId};
 }
 
+/// Veritabanının klasörü: buluta eşitlenebilen Belgeler yerine yalnızca bu
+/// cihazda kalan uygulama klasörü (Windows: %LOCALAPPDATA%\merve_asistan,
+/// Mac ve iPhone: Application Support).
+Future<Directory> localDataDirectory() async {
+  final dir = Platform.isWindows
+      ? Directory(
+          p.join(Platform.environment['LOCALAPPDATA']!, 'merve_asistan'),
+        )
+      : await getApplicationSupportDirectory();
+  await dir.create(recursive: true);
+  // İlk sürümler Belgeler'e yazıyordu; oradaki dosya bir kez buraya taşınır.
+  final old = (await getApplicationDocumentsDirectory()).path;
+  if (!File(p.join(dir.path, 'merve_asistan.sqlite')).existsSync()) {
+    for (final ext in ['', '-wal', '-shm']) {
+      final f = File(p.join(old, 'merve_asistan.sqlite$ext'));
+      if (f.existsSync()) {
+        await f.rename(p.join(dir.path, 'merve_asistan.sqlite$ext'));
+      }
+    }
+  }
+  return dir;
+}
+
 /// Takvimde gösterilecek randevu + varsa çocuğun adı.
 class AppointmentView {
   AppointmentView(this.appointment, this.child);
@@ -179,7 +206,15 @@ class DocumentRow {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'merve_asistan'));
+    : super(
+        executor ??
+            driftDatabase(
+              name: 'merve_asistan',
+              native: const DriftNativeOptions(
+                databaseDirectory: localDataDirectory,
+              ),
+            ),
+      );
 
   @override
   int get schemaVersion => 2;

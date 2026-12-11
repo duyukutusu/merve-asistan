@@ -4,7 +4,8 @@ Ergoterapist Merve Seçildi Sönmez'in günlük işlerini (takvim, aile belgeler
 paket ve ödeme takibi; ileride ev ödevi programı ve asistan) yöneten yerel
 uygulama. Flutter ile yazılır; macOS, iOS ve Windows. İleride Android ve web.
 
-Veriler cihazda SQLite'ta durur (drift). Sunucu yoktur.
+Veriler cihazda SQLite'ta durur (drift). Sunucu yoktur. Dosya, buluta
+eşitlenmeyen uygulama klasöründedir (Belgeler değil; OneDrive/iCloud'a gitmez).
 
 ## Çalıştırma (Mac)
 
@@ -64,8 +65,8 @@ flutter test
 ## Veli portalından aktarım (tek seferlik)
 
 1. Uygulama kapalıyken veritabanını yedekle (Mac:
-   `~/Library/Containers/<uygulama>/Data/Documents/merve_asistan.sqlite`,
-   Windows: `Belgeler\merve_asistan.sqlite`).
+   `~/Library/Containers/<uygulama>/Data/Library/Application Support/<uygulama>/merve_asistan.sqlite`,
+   Windows: `%LOCALAPPDATA%\merve_asistan\merve_asistan.sqlite`).
 2. Supabase → SQL Editor → `tools/portal_export.sql` dosyasının tamamını
    yapıştır → Run. Sorgu yalnızca okur.
 3. Sonucu **Download CSV** ile indir.
