@@ -1,0 +1,255 @@
+{
+ "format": "veli-portal-export",
+ "version": 1,
+ "exported_at": "2026-12-11T12:00:00+00:00",
+ "children": [
+  {
+   "id": "dddddddd-0000-0000-0000-000000000001",
+   "first_name": "Deneme",
+   "last_name": "Ali",
+   "birth_date": "2021-05-12",
+   "status": "active",
+   "diagnosis_tags": [
+    "duyusal"
+   ],
+   "started_at": "2026-11-03",
+   "default_fee": 3000,
+   "created_at": "2026-11-01T09:00:00+00:00"
+  },
+  {
+   "id": "dddddddd-0000-0000-0000-000000000002",
+   "first_name": "Deneme",
+   "last_name": "Ayşe",
+   "birth_date": "2020-09-01",
+   "status": "active",
+   "diagnosis_tags": [],
+   "started_at": "2026-11-20",
+   "default_fee": 2500,
+   "created_at": "2026-11-15T09:00:00+00:00"
+  },
+  {
+   "id": "dddddddd-0000-0000-0000-000000000003",
+   "first_name": "Deneme",
+   "last_name": "Can",
+   "birth_date": "2022-02-20",
+   "status": "paused",
+   "diagnosis_tags": [
+    "otizm"
+   ],
+   "started_at": "2026-10-01",
+   "default_fee": 3000,
+   "created_at": "2026-10-01T09:00:00+00:00"
+  }
+ ],
+ "guardians": [
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "relation": "anne",
+   "full_name": "Deneme Anne Ali",
+   "phone": "05550000101"
+  },
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "relation": "anne",
+   "full_name": "Deneme Anne Ayşe",
+   "phone": "05550000201"
+  },
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "relation": "baba",
+   "full_name": "Deneme Baba Ayşe",
+   "phone": "05550000202"
+  },
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000003",
+   "relation": "anne",
+   "full_name": "Deneme Anne Can",
+   "phone": null
+  }
+ ],
+ "child_health": [
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "medical_history": "Uydurma öykü",
+   "allergies": "Yok",
+   "medications": null,
+   "referring_md": "Dr. Deneme",
+   "assessment_summary": "Uydurma değerlendirme özeti"
+  }
+ ],
+ "sessions": [
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000001",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "scheduled_at": "2026-12-01T07:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000002",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "scheduled_at": "2026-12-04T07:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000003",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "scheduled_at": "2026-12-08T07:00:00+00:00",
+   "status": "no_show",
+   "activities_done": null,
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000004",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "scheduled_at": "2026-12-11T07:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000005",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "scheduled_at": "2026-12-15T07:00:00+00:00",
+   "status": "planned",
+   "activities_done": null,
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000006",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "scheduled_at": "2026-12-18T07:00:00+00:00",
+   "status": "planned",
+   "activities_done": null,
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000007",
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "scheduled_at": "2026-12-02T11:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 2500
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000008",
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "scheduled_at": "2026-12-09T11:00:00+00:00",
+   "status": "cancelled",
+   "activities_done": null,
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 2500
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000009",
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "scheduled_at": "2026-12-12T11:00:00+00:00",
+   "status": "planned",
+   "activities_done": null,
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 2500
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000010",
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "scheduled_at": "2026-12-16T11:00:00+00:00",
+   "status": "planned",
+   "activities_done": null,
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 2500
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000011",
+   "child_id": "dddddddd-0000-0000-0000-000000000003",
+   "scheduled_at": "2026-10-06T08:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000012",
+   "child_id": "dddddddd-0000-0000-0000-000000000003",
+   "scheduled_at": "2026-10-13T08:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  },
+  {
+   "id": "eeeeeeee-0000-0000-0000-000000000013",
+   "child_id": "dddddddd-0000-0000-0000-000000000003",
+   "scheduled_at": "2026-10-20T08:00:00+00:00",
+   "status": "attended",
+   "activities_done": "Uydurma etkinlik",
+   "therapist_note": null,
+   "private_note": null,
+   "fee_amount": 3000
+  }
+ ],
+ "payments": [
+  {
+   "id": "ffffffff-0000-0000-0000-000000000001",
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "amount": 6000,
+   "method": "havale",
+   "paid_at": "2026-12-04",
+   "note": null
+  },
+  {
+   "id": "ffffffff-0000-0000-0000-000000000002",
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "amount": 2500,
+   "method": "nakit",
+   "paid_at": "2026-12-02",
+   "note": null
+  },
+  {
+   "id": "ffffffff-0000-0000-0000-000000000003",
+   "child_id": "dddddddd-0000-0000-0000-000000000003",
+   "amount": 6000,
+   "method": "nfc",
+   "paid_at": "2026-10-20",
+   "note": null
+  }
+ ],
+ "balances": [
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000001",
+   "total_fee": 9000,
+   "total_paid": 6000
+  },
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000002",
+   "total_fee": 2500,
+   "total_paid": 2500
+  },
+  {
+   "child_id": "dddddddd-0000-0000-0000-000000000003",
+   "total_fee": 9000,
+   "total_paid": 6000
+  }
+ ]
+}

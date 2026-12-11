@@ -1,7 +1,10 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/enums.dart';
+import '../data/portal_import.dart';
+import 'assistant_page.dart';
 import 'common.dart';
 
 /// Fiyat listesi ve kurallar. Fiyat değişikliği yalnızca bundan sonra
@@ -35,6 +38,21 @@ class SettingsPage extends StatelessWidget {
             future: db.deductNoShow(),
             builder: (context, snap) =>
                 _NoShowSwitch(initial: snap.data ?? false),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.key),
+            title: const Text('Claude API anahtarı'),
+            subtitle: const Text(
+              'Asistan için gerekli; cihazın güvenli deposunda saklanır',
+            ),
+            onTap: () => showApiKeyDialog(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.download),
+            title: const Text('Veli portalından içe aktar'),
+            subtitle: const Text('Portaldan indirilen dosyayı seç'),
+            onTap: () => _importPortal(context),
           ),
         ],
       ),
@@ -75,6 +93,96 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Dosyayı seçtirir, önizleme gösterir, onay gelirse aktarır.
+Future<void> _importPortal(BuildContext context) async {
+  final db = DbScope.of(context);
+  final file = await openFile(
+    acceptedTypeGroups: const [
+      XTypeGroup(
+        label: 'Portal dışa aktarımı',
+        extensions: ['json', 'csv'],
+        uniformTypeIdentifiers: [
+          'public.json',
+          'public.comma-separated-values-text',
+        ],
+      ),
+    ],
+  );
+  if (file == null) return;
+  final PortalExport data;
+  try {
+    data = PortalExport.parse(await file.readAsString());
+  } on FormatException catch (e) {
+    if (context.mounted) toast(context, e.message);
+    return;
+  }
+  final preview = await db.importPortal(data, apply: false);
+  if (!context.mounted) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Veli portalından içe aktar'),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${preview.childrenAdded} yeni çocuk, '
+              '${preview.appointmentsAdded} randevu, '
+              '${preview.paymentsAdded} ödeme, '
+              '${preview.healthAdded} sağlık kaydı gelecek.',
+            ),
+            if (preview.childrenExisting > 0)
+              Text(
+                '${preview.childrenExisting} çocuk zaten var, '
+                'bilgilerine dokunulmayacak.',
+              ),
+            if (preview.nameClashes.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Bu adlarla elle girilmiş kayıt var; aktarınca iki kez '
+                'görünecekler. Elle girileni sonra silebilirsin:',
+              ),
+              for (final n in preview.nameClashes) Text('• $n'),
+            ],
+            if (preview.problems.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Aktarılamaz, önce portalda düzeltilmeli:',
+                style: TextStyle(color: Theme.of(c).colorScheme.error),
+              ),
+              for (final p in preview.problems) Text('• $p'),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(c, false),
+          child: const Text('Vazgeç'),
+        ),
+        FilledButton(
+          onPressed: preview.problems.isEmpty
+              ? () => Navigator.pop(c, true)
+              : null,
+          child: const Text('Aktar'),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  final r = await db.importPortal(data, apply: true);
+  if (!context.mounted) return;
+  toast(
+    context,
+    r.applied
+        ? '${r.childrenAdded} çocuk aktarıldı. İndirdiğin dosyada sağlık '
+              'bilgisi var, şimdi silebilirsin.'
+        : 'Aktarılamadı: ${r.problems.join('; ')}',
+  );
 }
 
 class _NoShowSwitch extends StatefulWidget {

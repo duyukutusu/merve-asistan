@@ -52,6 +52,10 @@ void main() {
       final db = await tester.runAsync(seeded);
       await pumpApp(tester, db!, size);
 
+      // Uygulama asistan ekranıyla açılır.
+      expect(find.text('Ne yapalım?'), findsOneWidget);
+      await tester.tap(find.text('Takvim').last);
+      await tester.pumpAndSettle();
       expect(find.text('Hafta'), findsOneWidget);
       expect(find.textContaining('Deneme Çocuk'), findsOneWidget);
       expect(find.textContaining('Yeni Aile'), findsOneWidget);
