@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import 'assistant_page.dart';
 import 'calendar_page.dart';
 import 'children_page.dart';
 import 'common.dart';
@@ -40,6 +41,7 @@ class _Dest {
 }
 
 const _dests = [
+  _Dest('Asistan', Icons.mic, AssistantPage()),
   _Dest('Takvim', Icons.calendar_month, CalendarPage()),
   _Dest('Çocuklar', Icons.child_care, ChildrenPage()),
   _Dest('Belgeler', Icons.fact_check, DocumentsPage()),
