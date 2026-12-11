@@ -148,6 +148,16 @@ void main() {
     },
   );
 
+  test('Windows/Mac denemesi için deneme verisi sorunsuz aktarılır', () async {
+    final r = await db.importPortal(
+      PortalExport.parse(File('tools/deneme-verisi.json').readAsStringSync()),
+      apply: true,
+    );
+    expect(r.problems, isEmpty);
+    expect(r.childrenAdded, 3);
+    expect(r.appointmentsAdded, 13);
+  });
+
   test('sürüm 1 veritabanına sağlık tablosu eklenir', () async {
     final dir = await Directory.systemTemp.createTemp('merve');
     final file = File('${dir.path}/db.sqlite');

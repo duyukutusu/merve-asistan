@@ -74,6 +74,9 @@ flutter test
    Önizlemeyi kontrol et, **Aktar**.
 5. İndirilen dosyada sağlık bilgisi var: aktardıktan sonra sil.
 
+Denemek için: aynı ekrandan `tools/deneme-verisi.json` seçilirse 3 uydurma
+danışan (randevular, ödemeler, bir sağlık kaydı) yüklenir.
+
 Kimlikler portalla aynıdır; aynı dosya tekrar yüklenirse yalnızca yeni
 kayıtlar eklenir. Her yeni çocuğun bakiyesi portaldakiyle tutmazsa hiçbir
 şey yazılmaz. Ev programı, içerikler ve mesajlar aktarılmaz.
