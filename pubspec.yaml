@@ -45,6 +45,8 @@ dependencies:
   http: ^1.7.0
   speech_to_text: ^7.5.0
   flutter_secure_storage: ^11.2.0
+  printing: ^5.15.1
+  pdf: ^3.13.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -68,6 +70,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Haftalık çıktıda Türkçe harfler için (OFL lisanslı, assets/fonts/OFL.txt).
+  assets:
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

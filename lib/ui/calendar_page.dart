@@ -4,6 +4,7 @@ import '../data/database.dart';
 import '../data/enums.dart';
 import 'appointment_dialogs.dart';
 import 'common.dart';
+import 'week_print.dart';
 
 /// Takvimde gösterilen saat aralığı.
 const _firstHour = 8;
@@ -69,6 +70,12 @@ class _CalendarPageState extends State<CalendarPage> {
             icon: const Icon(Icons.chevron_right),
             onPressed: () => _shift(1),
           ),
+          if (_mode == _Mode.hafta)
+            IconButton(
+              tooltip: 'Haftayı yazdır',
+              icon: const Icon(Icons.print_outlined),
+              onPressed: () => printWeek(db, _from),
+            ),
           const SizedBox(width: 4),
         ],
         bottom: PreferredSize(

@@ -59,9 +59,11 @@ void main() {
       expect(find.text('Hafta'), findsOneWidget);
       expect(find.textContaining('Deneme Çocuk'), findsOneWidget);
       expect(find.textContaining('Yeni Aile'), findsOneWidget);
+      expect(find.byTooltip('Haftayı yazdır'), findsOneWidget);
 
       await tester.tap(find.text('Ay'));
       await tester.pumpAndSettle();
+      expect(find.byTooltip('Haftayı yazdır'), findsNothing);
       // Mac'te isimler, iPhone'da günlük randevu sayısı görünür.
       expect(
         name == 'mac'
