@@ -4,6 +4,7 @@ import '../data/database.dart';
 import '../data/enums.dart';
 import 'appointment_dialogs.dart';
 import 'common.dart';
+import 'theme.dart';
 import 'week_print.dart';
 
 /// Takvimde gösterilen saat aralığı.
@@ -46,74 +47,102 @@ class _CalendarPageState extends State<CalendarPage> {
   String get _title {
     if (_mode == _Mode.ay) return monthYear.format(_anchor);
     final end = _from.add(const Duration(days: 6));
-    return '${dayMonth.format(_from)} – ${dayMonth.format(end)}';
+    return _from.month == end.month
+        ? '${_from.day} – ${dayMonth.format(end)}'
+        : '${dayMonth.format(_from)} – ${dayMonth.format(end)}';
   }
 
   @override
   Widget build(BuildContext context) {
     final db = DbScope.of(context);
+    final narrow = MediaQuery.sizeOf(context).width < 700;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_title, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            tooltip: 'Önceki',
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () => _shift(-1),
-          ),
-          TextButton(
-            onPressed: () => setState(() => _anchor = DateTime.now()),
-            child: const Text('Bugün'),
-          ),
-          IconButton(
-            tooltip: 'Sonraki',
-            icon: const Icon(Icons.chevron_right),
-            onPressed: () => _shift(1),
-          ),
-          if (_mode == _Mode.hafta)
-            IconButton(
-              tooltip: 'Haftayı yazdır',
-              icon: const Icon(Icons.print_outlined),
-              onPressed: () => printWeek(db, _from),
-            ),
-          const SizedBox(width: 4),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: SegmentedButton<_Mode>(
-              segments: const [
-                ButtonSegment(value: _Mode.hafta, label: Text('Hafta')),
-                ButtonSegment(value: _Mode.ay, label: Text('Ay')),
-              ],
-              selected: {_mode},
-              onSelectionChanged: (s) => setState(() => _mode = s.first),
-            ),
-          ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: () => showAddAppointment(context, initial: _defaultSlot()),
-        icon: const Icon(Icons.add),
-        label: const Text('Randevu'),
-      ),
+      floatingActionButton: narrow
+          ? FloatingActionButton.extended(
+              heroTag: null,
+              onPressed: () =>
+                  showAddAppointment(context, initial: _defaultSlot()),
+              icon: const Icon(Icons.add),
+              label: const Text('Randevu'),
+            )
+          : null,
       body: StreamBuilder<List<AppointmentView>>(
         stream: db.watchAppointments(_from, _to),
         builder: (context, snap) {
           final items = snap.data ?? const [];
-          return _mode == _Mode.hafta
-              ? _WeekView(start: _from, items: items)
-              : _MonthView(
-                  month: _anchor,
-                  gridStart: _from,
-                  items: items,
-                  onDayTap: (d) => setState(() {
-                    _anchor = d;
-                    _mode = _Mode.hafta;
-                  }),
-                );
+          final active = items
+              .where((v) => v.appointment.status != AppointmentStatus.iptal)
+              .length;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeader(
+                title: _title,
+                subtitle: snap.hasData
+                    ? (active == 0 ? 'Randevu yok' : '$active randevu')
+                    : null,
+                actions: [
+                  _Stepper(
+                    onPrev: () => _shift(-1),
+                    onToday: () => setState(() => _anchor = DateTime.now()),
+                    onNext: () => _shift(1),
+                  ),
+                  SegmentedButton<_Mode>(
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    segments: const [
+                      ButtonSegment(value: _Mode.hafta, label: Text('Hafta')),
+                      ButtonSegment(value: _Mode.ay, label: Text('Ay')),
+                    ],
+                    selected: {_mode},
+                    onSelectionChanged: (s) => setState(() => _mode = s.first),
+                  ),
+                  if (_mode == _Mode.hafta)
+                    IconButton.outlined(
+                      tooltip: 'Haftayı yazdır',
+                      style: IconButton.styleFrom(
+                        backgroundColor: Palette.kagit,
+                        side: const BorderSide(color: Palette.cizgi),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.print_outlined),
+                      onPressed: () => printWeek(db, _from),
+                    ),
+                  if (!narrow)
+                    FilledButton.icon(
+                      onPressed: () =>
+                          showAddAppointment(context, initial: _defaultSlot()),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Randevu ekle'),
+                    ),
+                ],
+              ),
+              Expanded(
+                child: Padding(
+                  padding: narrow
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.fromLTRB(32, 0, 32, 24),
+                  child: Panel(
+                    child: _mode == _Mode.hafta
+                        ? _WeekView(start: _from, items: items)
+                        : _MonthView(
+                            month: _anchor,
+                            gridStart: _from,
+                            items: items,
+                            onDayTap: (d) => setState(() {
+                              _anchor = d;
+                              _mode = _Mode.hafta;
+                            }),
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          );
         },
       ),
     );
@@ -146,7 +175,7 @@ class _WeekView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         // iPhone'da 7 gün sığmaz: sütunlar en az 110 px, yatay kaydırılır.
-        const hourCol = 48.0;
+        const hourCol = 56.0;
         final colWidth = ((box.maxWidth - hourCol) / 7).clamp(110.0, 400.0);
         final today = dateOnly(DateTime.now());
         return SingleChildScrollView(
@@ -161,19 +190,7 @@ class _WeekView extends StatelessWidget {
                     for (final d in days)
                       SizedBox(
                         width: colWidth,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Text(
-                            '${shortWeekday.format(d)} ${d.day}',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: d == today ? FontWeight.bold : null,
-                              color: d == today
-                                  ? Theme.of(context).colorScheme.primary
-                                  : null,
-                            ),
-                          ),
-                        ),
+                        child: _DayHeader(day: d, today: d == today),
                       ),
                   ],
                 ),
@@ -191,6 +208,7 @@ class _WeekView extends StatelessWidget {
                               width: colWidth,
                               child: _DayColumn(
                                 day: d,
+                                today: d == today,
                                 items: items
                                     .where(
                                       (v) =>
@@ -222,11 +240,15 @@ class _HourLabels extends StatelessWidget {
       children: [
         for (var h = _firstHour; h < _lastHour; h++)
           Positioned(
-            top: (h - _firstHour) * 60 * _pxPerMin,
-            right: 6,
+            top: (h - _firstHour) * 60 * _pxPerMin + 4,
+            right: 10,
             child: Text(
               '${h.toString().padLeft(2, '0')}:00',
-              style: Theme.of(context).textTheme.labelSmall,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Palette.soluk,
+                fontFeatures: tabular,
+              ),
             ),
           ),
       ],
@@ -234,9 +256,61 @@ class _HourLabels extends StatelessWidget {
   }
 }
 
-class _DayColumn extends StatelessWidget {
-  const _DayColumn({required this.day, required this.items});
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.day, required this.today});
   final DateTime day;
+  final bool today;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: today ? Palette.adacayi.withValues(alpha: 0.45) : null,
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        children: [
+          Text(
+            shortWeekday.format(day),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: today ? Palette.yosun : Palette.soluk,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: today
+                ? const BoxDecoration(
+                    color: Palette.yosun,
+                    shape: BoxShape.circle,
+                  )
+                : null,
+            child: Text(
+              '${day.day}',
+              semanticsLabel: today ? 'Bugün, ${day.day}' : null,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: today ? Colors.white : Palette.murekkep,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayColumn extends StatelessWidget {
+  const _DayColumn({
+    required this.day,
+    required this.today,
+    required this.items,
+  });
+  final DateTime day;
+  final bool today;
   final List<AppointmentView> items;
 
   DateTime _timeAt(double dy) {
@@ -247,7 +321,11 @@ class _DayColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lines = Theme.of(context).dividerColor.withValues(alpha: 0.4);
+    const lines = Palette.cizgi;
+    final now = DateTime.now();
+    final nowMin = (now.hour - _firstHour) * 60 + now.minute;
+    final showNow =
+        today && nowMin >= 0 && nowMin < (_lastHour - _firstHour) * 60;
     return DragTarget<AppointmentView>(
       onAcceptWithDetails: (details) async {
         final box = context.findRenderObject()! as RenderBox;
@@ -261,9 +339,11 @@ class _DayColumn extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: candidate.isNotEmpty
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.06)
+                ? Palette.yosun.withValues(alpha: 0.08)
+                : today
+                ? Palette.adacayi.withValues(alpha: 0.25)
                 : null,
-            border: Border(left: BorderSide(color: lines)),
+            border: const Border(left: BorderSide(color: lines)),
           ),
           child: Stack(
             children: [
@@ -272,9 +352,16 @@ class _DayColumn extends StatelessWidget {
                   top: (h - _firstHour) * 60 * _pxPerMin,
                   left: 0,
                   right: 0,
-                  child: Divider(height: 1, color: lines),
+                  child: const Divider(height: 1, color: lines),
                 ),
               for (final v in items) _positioned(context, v),
+              if (showNow)
+                Positioned(
+                  top: nowMin * _pxPerMin - 5,
+                  left: 0,
+                  right: 0,
+                  child: const _NowLine(),
+                ),
             ],
           ),
         ),
@@ -312,21 +399,22 @@ class _DayColumn extends StatelessWidget {
   }
 }
 
-Color appointmentColor(BuildContext context, Appointment a) {
-  final cs = Theme.of(context).colorScheme;
-  switch (a.status) {
-    case AppointmentStatus.iptal:
-      return cs.surfaceContainerHighest;
-    case AppointmentStatus.gelmedi:
-      return cs.errorContainer;
-    case AppointmentStatus.yapildi:
-      return cs.secondaryContainer;
-    case AppointmentStatus.planlandi:
-      return a.kind == AppointmentKind.degerlendirme
-          ? cs.tertiaryContainer
-          : cs.primaryContainer;
-  }
-}
+Color appointmentColor(BuildContext context, Appointment a) =>
+    _tileColors(a).$1;
+
+/// Randevu bloğunun (zemin, şerit) renkleri.
+(Color, Color) _tileColors(Appointment a) => switch (a.status) {
+  AppointmentStatus.iptal => (const Color(0xFFEFF1EC), Palette.cizgi),
+  AppointmentStatus.gelmedi => (Palette.gulAcik, Palette.gul),
+  _ => switch (a.kind) {
+    AppointmentKind.degerlendirme => (Palette.balAcik, Palette.bal),
+    AppointmentKind.gorusme => (
+      const Color(0xFFE3EAF0),
+      const Color(0xFF5B7A93),
+    ),
+    AppointmentKind.seans => (Palette.adacayi, Palette.yosun),
+  },
+};
 
 class _AppointmentTile extends StatelessWidget {
   const _AppointmentTile({required this.view, required this.height});
@@ -336,26 +424,84 @@ class _AppointmentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = view.appointment;
-    final struck = a.status == AppointmentStatus.iptal;
+    final (bg, bar) = _tileColors(a);
+    final cancelled = a.status == AppointmentStatus.iptal;
+    final done = a.status == AppointmentStatus.yapildi;
+    final icon = switch (a.status) {
+      AppointmentStatus.yapildi => Icons.check_circle,
+      AppointmentStatus.gelmedi => Icons.cancel,
+      _ => null,
+    };
+    final ink = cancelled ? Palette.soluk : Palette.murekkep;
+    final second = [
+      hm.format(a.startsAt),
+      if (a.kind != AppointmentKind.seans) a.kind.label,
+      if (a.status != AppointmentStatus.planlandi) a.status.label,
+    ].join(', ');
     return Semantics(
       button: true,
       label:
           '${view.displayName}, ${hm.format(a.startsAt)}, ${a.kind.label}, ${a.status.label}',
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
-          color: appointmentColor(context, a),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          '${_statusMark(a.status)}${hm.format(a.startsAt)} ${view.displayName}'
-          '${a.kind == AppointmentKind.seans ? '' : ' · ${a.kind.label}'}',
-          maxLines: height > 40 ? 2 : 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
-            decoration: struck ? TextDecoration.lineThrough : null,
+      child: ExcludeSemantics(
+        child: Opacity(
+          opacity: done ? 0.7 : 1,
+          child: Container(
+            height: height,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: bar),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(7, 5, 6, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, size: 14, color: bar),
+                              const SizedBox(width: 4),
+                            ],
+                            Expanded(
+                              child: Text(
+                                view.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: ink,
+                                  decoration: cancelled
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (height >= 36)
+                          Text(
+                            second,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Palette.soluk,
+                              fontFeatures: tabular,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -388,10 +534,15 @@ class _MonthView extends StatelessWidget {
             for (var i = 0; i < 7; i++)
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     shortWeekday.format(gridStart.add(Duration(days: i))),
                     textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Palette.soluk,
+                    ),
                   ),
                 ),
               ),
@@ -441,10 +592,14 @@ class _MonthView extends StatelessWidget {
     return InkWell(
       onTap: () => onDayTap(d),
       child: Container(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          border: Border.all(color: cs.outlineVariant, width: 0.5),
-          color: inMonth ? null : cs.surfaceContainerLow,
+          border: Border.all(color: Palette.cizgi, width: 0.5),
+          color: d == today
+              ? Palette.adacayi.withValues(alpha: 0.35)
+              : inMonth
+              ? null
+              : cs.surfaceContainerLow,
         ),
         child: LayoutBuilder(
           builder: (context, box) {
@@ -454,15 +609,7 @@ class _MonthView extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${d.day}',
-                    style: TextStyle(
-                      fontWeight: d == today ? FontWeight.bold : null,
-                      color: d == today
-                          ? cs.primary
-                          : (inMonth ? null : cs.outline),
-                    ),
-                  ),
+                  _dayNumber(d, today, inMonth),
                   if (dayItems.isNotEmpty)
                     Container(
                       margin: const EdgeInsets.only(top: 4),
@@ -471,7 +618,7 @@ class _MonthView extends StatelessWidget {
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
-                        color: cs.primaryContainer,
+                        color: Palette.adacayi,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -483,29 +630,40 @@ class _MonthView extends StatelessWidget {
                 ],
               );
             }
-            final fit = ((box.maxHeight - 22) / 16).floor().clamp(0, 8);
+            final fit = ((box.maxHeight - 34) / 18).floor().clamp(0, 8);
             final shown = dayItems.take(fit).toList();
             final more = dayItems.length - shown.length;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${d.day}',
-                  style: TextStyle(
-                    fontWeight: d == today ? FontWeight.bold : null,
-                    color: d == today
-                        ? cs.primary
-                        : inMonth
-                        ? null
-                        : cs.outline,
-                  ),
-                ),
+                _dayNumber(d, today, inMonth),
                 for (final v in shown)
-                  Text(
-                    '${hm.format(v.appointment.startsAt)} ${v.displayName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          margin: const EdgeInsets.only(right: 5),
+                          decoration: BoxDecoration(
+                            color: _tileColors(v.appointment).$2,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            '${hm.format(v.appointment.startsAt)} ${v.displayName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontFeatures: tabular,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 if (more > 0)
                   Text(
@@ -521,8 +679,97 @@ class _MonthView extends StatelessWidget {
   }
 }
 
-String _statusMark(AppointmentStatus s) => switch (s) {
-  AppointmentStatus.yapildi => '✓ ',
-  AppointmentStatus.gelmedi => '✗ ',
-  _ => '',
-};
+/// Önceki / Bugün / Sonraki düğmeleri tek parça.
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.onPrev,
+    required this.onToday,
+    required this.onNext,
+  });
+  final VoidCallback onPrev;
+  final VoidCallback onToday;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: Palette.kagit,
+      border: Border.all(color: Palette.cizgi),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Önceki',
+          icon: const Icon(Icons.chevron_left),
+          onPressed: onPrev,
+        ),
+        TextButton(
+          onPressed: onToday,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+          ),
+          child: const Text('Bugün'),
+        ),
+        IconButton(
+          tooltip: 'Sonraki',
+          icon: const Icon(Icons.chevron_right),
+          onPressed: onNext,
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _dayNumber(DateTime d, DateTime today, bool inMonth) {
+  final isToday = d == today;
+  return Container(
+    width: 26,
+    height: 26,
+    alignment: Alignment.center,
+    decoration: isToday
+        ? const BoxDecoration(color: Palette.yosun, shape: BoxShape.circle)
+        : null,
+    child: Text(
+      '${d.day}',
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: isToday
+            ? Colors.white
+            : inMonth
+            ? Palette.murekkep
+            : const Color(0xFFA3ADA4),
+      ),
+    ),
+  );
+}
+
+/// Bugün sütununda şu anki saati gösteren bal sarısı çizgi.
+class _NowLine extends StatelessWidget {
+  const _NowLine();
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Semantics(
+      label: 'Şu an',
+      child: SizedBox(
+        height: 10,
+        child: Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: const BoxDecoration(
+                color: Palette.bal,
+                shape: BoxShape.circle,
+              ),
+            ),
+            Expanded(child: Container(height: 2, color: Palette.bal)),
+          ],
+        ),
+      ),
+    ),
+  );
+}

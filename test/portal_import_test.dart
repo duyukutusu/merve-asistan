@@ -8,9 +8,11 @@ import 'package:merve_asistan/data/database.dart';
 import 'package:merve_asistan/data/enums.dart';
 import 'package:merve_asistan/data/portal_import.dart';
 
-/// Uydurma veri: tools/portal_fake_data.sql + tools/portal_export.sql
-/// çalıştırılıp Supabase'in "Download CSV" biçiminde kaydedildi.
-final csv = File('test/fixtures/portal_export.csv').readAsStringSync();
+/// Uydurma portal verisi; her çağrıda yeni bir kopya.
+PortalExport fixture() => PortalExport.fromJson(
+  jsonDecode(File('test/fixtures/portal_export.json').readAsStringSync())
+      as Json,
+);
 
 const kid1 = '11111111-0000-0000-0000-000000000001';
 const kid2 = '11111111-0000-0000-0000-000000000002';
@@ -27,37 +29,8 @@ void main() {
       (await db.customSelect('SELECT COUNT(*) AS n FROM $table').getSingle())
           .read<int>('n');
 
-  test('CSV, düz JSON ve "Copy as JSON" biçimleri okunur', () {
-    final fromCsv = PortalExport.parse(csv);
-    expect(fromCsv.children, hasLength(3));
-
-    final json = jsonEncode(
-      jsonDecode(
-        csv
-            .substring(csv.indexOf('\n') + 1)
-            .trim()
-            .replaceAll('""', '"')
-            .replaceFirst(RegExp(r'^"'), '')
-            .replaceFirst(RegExp(r'"$'), ''),
-      ),
-    );
-    expect(PortalExport.parse(json).sessions, hasLength(5));
-    expect(
-      PortalExport.parse(
-        jsonEncode([
-          {'portal_export': jsonDecode(json)},
-        ]),
-      ).payments,
-      hasLength(2),
-    );
-    expect(
-      () => PortalExport.parse('{"a": 1}'),
-      throwsA(isA<FormatException>()),
-    );
-  });
-
   test('önizleme hiçbir şey yazmaz', () async {
-    final r = await db.importPortal(PortalExport.parse(csv), apply: false);
+    final r = await db.importPortal(fixture(), apply: false);
     expect(r.applied, isFalse);
     expect(r.problems, isEmpty);
     expect(r.childrenAdded, 3);
@@ -69,7 +42,7 @@ void main() {
   });
 
   test('aktarma: alanlar eşlenir, bakiyeler portalla aynı', () async {
-    final r = await db.importPortal(PortalExport.parse(csv), apply: true);
+    final r = await db.importPortal(fixture(), apply: true);
     expect(r.applied, isTrue);
     expect(r.problems, isEmpty);
 
@@ -118,8 +91,8 @@ void main() {
   });
 
   test('aynı dosya iki kez yüklenince çift kayıt olmaz', () async {
-    await db.importPortal(PortalExport.parse(csv), apply: true);
-    final r = await db.importPortal(PortalExport.parse(csv), apply: true);
+    await db.importPortal(fixture(), apply: true);
+    final r = await db.importPortal(fixture(), apply: true);
     expect(r.childrenAdded, 0);
     expect(r.childrenExisting, 3);
     expect(r.appointmentsAdded, 0);
@@ -130,7 +103,7 @@ void main() {
 
   test('elle girilmiş aynı adlı çocuk uyarılır', () async {
     await db.addChild(fullName: 'Çocuk Bir');
-    final r = await db.importPortal(PortalExport.parse(csv), apply: false);
+    final r = await db.importPortal(fixture(), apply: false);
     expect(r.nameClashes, ['Çocuk Bir']);
     // Elle girilen C-001'i aldı; portaldan gelenler sonrasından devam eder.
   });
@@ -138,7 +111,7 @@ void main() {
   test(
     'kuruşlu tutar ya da tutmayan bakiye varsa hiçbir şey yazılmaz',
     () async {
-      final data = PortalExport.parse(csv);
+      final data = fixture();
       data.payments.first['amount'] = 2000.5;
       final r = await db.importPortal(data, apply: true);
       expect(r.applied, isFalse);
@@ -147,16 +120,6 @@ void main() {
       expect(await count('payments'), 0);
     },
   );
-
-  test('Windows/Mac denemesi için deneme verisi sorunsuz aktarılır', () async {
-    final r = await db.importPortal(
-      PortalExport.parse(File('tools/deneme-verisi.json').readAsStringSync()),
-      apply: true,
-    );
-    expect(r.problems, isEmpty);
-    expect(r.childrenAdded, 3);
-    expect(r.appointmentsAdded, 13);
-  });
 
   test('sürüm 1 veritabanına sağlık tablosu eklenir', () async {
     final dir = await Directory.systemTemp.createTemp('merve');

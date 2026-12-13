@@ -41,7 +41,6 @@ dependencies:
   path: ^1.9.1
   intl: ^0.20.3
   uuid: ^4.7.0
-  file_selector: ^1.1.0
   http: ^1.7.0
   speech_to_text: ^7.5.0
   flutter_secure_storage: ^11.2.0
@@ -74,6 +73,20 @@ flutter:
   # Haftalık çıktıda Türkçe harfler için (OFL lisanslı, assets/fonts/OFL.txt).
   assets:
     - assets/fonts/
+
+  # Uygulama yazı tipi: Duyu Kutusu fiyat listesiyle aynı (Plus Jakarta Sans).
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

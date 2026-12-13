@@ -1,14 +1,11 @@
-/// Veli portalından (Supabase) gelen veriyi uygulamaya aktarır. Veri ya
-/// elle indirilen dosyadan (tools/portal_export.sql) ya da doğrudan portaldan
-/// (portal_client.dart) gelir; ikisi de aynı biçimdedir.
+/// Veli portalından (Supabase, portal_client.dart) gelen veriyi uygulamaya
+/// aktarır.
 ///
 /// Portal kimlikleri (UUID) burada da kimlik olarak kullanılır, bu yüzden
-/// aynı veri iki kez gelince çift kayıt olmaz. Dosyadan içe aktarmada zaten
-/// olan kayda dokunulmaz; eşitlemede ([mirror]) portaldan gelmiş kayıtlar
+/// aynı veri iki kez gelince çift kayıt olmaz. [mirror] olmadan zaten olan
+/// kayda dokunulmaz; eşitlemede ([mirror]) portaldan gelmiş kayıtlar
 /// portaldakiyle aynı yapılır, portalda silinenler uygulamadan da silinir.
 library;
-
-import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
@@ -17,38 +14,10 @@ import 'enums.dart';
 
 typedef Json = Map<String, dynamic>;
 
-/// Dışa aktarma dosyasının içeriği.
+/// Portaldan indirilen verinin içeriği.
 class PortalExport {
   PortalExport._(this._data);
   final Json _data;
-
-  /// Supabase SQL Editor'den gelen her biçimi okur: düz JSON, "Copy as JSON"
-  /// (tek satırlık dizi) ya da "Download CSV" (başlık + tek hücre).
-  factory PortalExport.parse(String text) {
-    var t = text.trim();
-    if (!t.startsWith('{') && !t.startsWith('[')) {
-      // CSV: ilk satır sütun adı, ikincisi tırnaklı tek hücre.
-      final nl = t.indexOf('\n');
-      if (nl < 0) throw const FormatException(_notExport);
-      t = t.substring(nl + 1).trim();
-      if (t.startsWith('"') && t.endsWith('"')) {
-        t = t.substring(1, t.length - 1).replaceAll('""', '"');
-      }
-    }
-    dynamic v;
-    try {
-      v = jsonDecode(t);
-    } on FormatException {
-      throw const FormatException(_notExport);
-    }
-    if (v is List && v.length == 1) v = v.first;
-    if (v is Map && v.length == 1 && v.containsKey('portal_export')) {
-      v = v['portal_export'];
-    }
-    if (v is String) v = jsonDecode(v);
-    if (v is! Map) throw const FormatException(_notExport);
-    return PortalExport.fromJson(v.cast<String, dynamic>());
-  }
 
   factory PortalExport.fromJson(Json v) {
     if (v['format'] != 'veli-portal-export' || v['version'] != 1) {
@@ -57,7 +26,7 @@ class PortalExport {
     return PortalExport._(v);
   }
 
-  static const _notExport = 'Bu dosya veli portalı dışa aktarımı değil.';
+  static const _notExport = 'Portaldan gelen veri tanınmadı.';
 
   List<Json> _list(String key) =>
       (_data[key] as List? ?? const []).cast<Json>();

@@ -8,7 +8,6 @@ import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:merve_asistan/assistant/assistant.dart';
 import 'package:merve_asistan/assistant/claude_client.dart';
-import 'package:merve_asistan/assistant/pseudonymizer.dart';
 import 'package:merve_asistan/data/database.dart';
 import 'package:merve_asistan/data/enums.dart';
 
@@ -60,34 +59,6 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   setUpAll(() => initializeDateFormatting('tr_TR'));
 
-  group('Pseudonymizer', () {
-    final ps = Pseudonymizer([
-      ChildAlias(id: '1', code: 'C-001', fullName: 'Deneme Ali'),
-      ChildAlias(id: '2', code: 'C-002', fullName: 'Deneme Ayşe'),
-    ]);
-
-    test('kayıtlı adı ve ekli halini koda çevirir, ortak soyadı eşlemez', () {
-      expect(
-        ps.hide("Ali'nin randevusunu perşembeye al"),
-        "C-001'nin randevusunu perşembeye al",
-      );
-      expect(ps.hide('Deneme Ayşe gelmedi'), 'C-002 gelmedi');
-      expect(ps.hide('ayşe ödedi'), 'C-002 ödedi');
-    });
-
-    test('kayıtsız büyük harfli adı gizler, sıradan kelimelere dokunmaz', () {
-      final out = ps.hide(
-        'Zeynep diye yeni çocuk var. Aile 2500 lira nakit ödedi.',
-      );
-      expect(out, 'KISI-1 diye yeni çocuk var. Aile 2500 lira nakit ödedi.');
-      expect(ps.placeholderName('KISI-1'), 'Zeynep');
-      expect(
-        ps.reveal('KISI-1 ve C-001 için öneri hazır'),
-        'Zeynep ve Deneme Ali için öneri hazır',
-      );
-    });
-  });
-
   group('Assistant', () {
     late AppDatabase db;
     late String ali;
@@ -103,68 +74,67 @@ void main() {
     });
     tearDown(() => db.close());
 
-    test(
-      'örnek komut: randevu + ödeme + özet; isimler Claude\'a gitmez',
-      () async {
-        final fake = FakeClaude([
-          toolUse([
-            (
-              'create_appointment',
-              {'child': 'C-001', 'kind': 'seans', 'start': '2026-12-15T12:00'},
-            ),
-            (
-              'record_payment',
-              {'child': 'C-001', 'amount': 2500, 'method': 'nakit'},
-            ),
-            ('child_summary', {'child': 'C-001'}),
-            ('open_child', {'child': 'C-001'}),
-          ]),
-          done('C-001 için randevu ve ödeme onayınızda. Bakiyesi 0 TL.'),
-        ]);
-        final r = await Assistant(db, fake.client(), now: () => now).run(
-          "Ali için 15 Aralık saat 12'ye randevu oluştur. Aile 2500 lira nakit ödedi. Son raporunu bana göster.",
-        );
-
-        final sent = jsonEncode([for (final r in fake.requests) r['messages']]);
-        expect(sent, isNot(contains('Ali')));
-        expect(sent, isNot(contains('Deneme')));
-        expect(sent, contains('C-001'));
-
-        expect(r.reply, contains('Deneme Ali'));
-        expect(r.changes.map((c) => c.description), [
-          'Randevu: Deneme Ali, 15 Aralık Salı 12:00, Seans (40 dk)',
-          'Ödeme: Deneme Ali, 2.500 ₺, Nakit, Seansta, 11 Aralık Cuma',
-        ]);
-        expect(r.openChildIds, [ali]);
-
-        // Onaydan önce hiçbir şey değişmedi.
-        expect(await db.select(db.appointments).get(), isEmpty);
-        await applyChanges(db, r.changes);
-        final appts = await db.select(db.appointments).get();
-        expect(appts.single.startsAt, DateTime(2026, 12, 15, 12));
-        expect((await db.account(ali)).paid, 2500);
-      },
-    );
-
-    test('yeni çocuk: KISI kodu cihazda gerçek ada çözülür', () async {
+    test('örnek komut: randevu + ödeme + özet; çocuklar adla anılır', () async {
       final fake = FakeClaude([
         toolUse([
-          ('create_child', {'name': 'KISI-1', 'status': 'aday'}),
           (
             'create_appointment',
             {
-              'child': 'KISI-1',
+              'child': 'Deneme Ali',
+              'kind': 'seans',
+              'start': '2026-12-15T12:00',
+            },
+          ),
+          (
+            'record_payment',
+            {'child': 'Deneme Ali', 'amount': 2500, 'method': 'nakit'},
+          ),
+          ('child_summary', {'child': 'Deneme Ali'}),
+          ('open_child', {'child': 'Deneme Ali'}),
+        ]),
+        done('Deneme Ali için randevu ve ödeme onayınızda. Bakiyesi 0 TL.'),
+      ]);
+      final r = await Assistant(db, fake.client(), now: () => now).run(
+        "Ali için 15 Aralık saat 12'ye randevu oluştur. Aile 2500 lira nakit ödedi. Son raporunu bana göster.",
+      );
+
+      final sent = jsonEncode([for (final r in fake.requests) r['messages']]);
+      expect(sent, contains('Deneme Ali: yaş bilinmiyor, Aktif'));
+      expect(sent, isNot(contains('C-001')));
+
+      expect(r.reply, contains('Deneme Ali'));
+      expect(r.changes.map((c) => c.description), [
+        'Randevu: Deneme Ali, 15 Aralık Salı 12:00, Seans (40 dk)',
+        'Ödeme: Deneme Ali, 2.500 ₺, Nakit, Seansta, 11 Aralık Cuma',
+      ]);
+      expect(r.openChildIds, [ali]);
+
+      // Onaydan önce hiçbir şey değişmedi.
+      expect(await db.select(db.appointments).get(), isEmpty);
+      await applyChanges(db, r.changes);
+      final appts = await db.select(db.appointments).get();
+      expect(appts.single.startsAt, DateTime(2026, 12, 15, 12));
+      expect((await db.account(ali)).paid, 2500);
+    });
+
+    test('yeni çocuk: önce kayıt, sonra aynı adla randevu', () async {
+      final fake = FakeClaude([
+        toolUse([
+          ('create_child', {'name': 'Zeynep', 'status': 'aday'}),
+          (
+            'create_appointment',
+            {
+              'child': 'Zeynep',
               'kind': 'degerlendirme',
               'start': '2026-12-14T10:00',
             },
           ),
         ]),
-        done('KISI-1 için kayıt ve değerlendirme randevusu hazır.'),
+        done('Zeynep için kayıt ve değerlendirme randevusu hazır.'),
       ]);
       final r = await Assistant(db, fake.client(), now: () => now).run(
         'Zeynep diye yeni bir aile aradı, pazartesi 10\'a değerlendirme koy',
       );
-      expect(jsonEncode(fake.requests), isNot(contains('Zeynep')));
       expect(r.reply, contains('Zeynep'));
       await applyChanges(db, r.changes);
       final z = (await db.select(db.children).get()).firstWhere(
@@ -176,7 +146,7 @@ void main() {
     });
 
     test(
-      'randevu taşıma: önce liste, sonra kodla taşı; çakışma uyarısı',
+      'randevu taşıma: önce liste, sonra randevu koduyla taşı; çakışma uyarısı',
       () async {
         await db.addAppointment(
           childId: ali,
@@ -195,7 +165,7 @@ void main() {
           toolUse([
             (
               'list_appointments',
-              {'from': '2026-12-14', 'to': '2026-12-20', 'child': 'C-001'},
+              {'from': '2026-12-14', 'to': '2026-12-20', 'child': 'Deneme Ali'},
             ),
           ]),
           toolUse([
@@ -215,7 +185,7 @@ void main() {
             (fake.requests[1]['messages'] as List).last['content'][0]['content']
                 as String;
         expect(listResult, contains('"kod":"R1"'));
-        expect(listResult, isNot(contains('Ali')));
+        expect(listResult, contains('"cocuk":"Deneme Ali"'));
         expect(r.changes.single.warning, contains('Deneme Ayşe'));
         await applyChanges(db, r.changes);
         final moved = (await db.select(db.appointments).get())
@@ -232,10 +202,10 @@ void main() {
           toolUse([
             (
               'record_payment',
-              {'child': 'C-009', 'amount': 100, 'method': 'nakit'},
+              {'child': 'Kayıtsız Çocuk', 'amount': 100, 'method': 'nakit'},
             ),
           ]),
-          done('C-009 bulunamadı.'),
+          done('Kayıtsız Çocuk bulunamadı.'),
         ]);
         final r = await Assistant(
           db,

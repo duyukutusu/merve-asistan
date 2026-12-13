@@ -1,12 +1,10 @@
-import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/enums.dart';
-import '../data/portal_import.dart';
-import 'assistant_page.dart';
 import 'common.dart';
 import 'portal_sync.dart';
+import 'theme.dart';
 
 /// Fiyat listesi ve kurallar. Fiyat değişikliği yalnızca bundan sonra
 /// satılan paketleri ve yazılan seans ücretlerini etkiler.
@@ -17,45 +15,82 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final db = DbScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ayarlar')),
-      body: ListView(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ListTile(title: Text('Fiyatlar'), dense: true),
-          StreamBuilder<Map<PriceKind, int>>(
-            stream: db.watchPrices(),
-            builder: (context, snap) => Column(
+          const PageHeader(title: 'Ayarlar'),
+          Expanded(
+            child: ListView(
+              padding: pagePadding(context),
               children: [
-                for (final k in PriceKind.values)
-                  ListTile(
-                    title: Text(k.label),
-                    trailing: Text(tl(snap.data?[k] ?? k.defaultAmount)),
-                    onTap: () => _editPrice(context, k, snap.data?[k]),
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SettingsGroup(
+                          title: 'Fiyatlar',
+                          note:
+                              'Zam yalnızca bundan sonra satılan paketleri '
+                              'etkiler.',
+                          children: [
+                            StreamBuilder<Map<PriceKind, int>>(
+                              stream: db.watchPrices(),
+                              builder: (context, snap) => Column(
+                                children: [
+                                  for (final k in PriceKind.values)
+                                    ListTile(
+                                      title: Text(k.label),
+                                      trailing: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            tl(
+                                              snap.data?[k] ?? k.defaultAmount,
+                                            ),
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              fontFeatures: tabular,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.chevron_right,
+                                            color: Palette.soluk,
+                                          ),
+                                        ],
+                                      ),
+                                      onTap: () =>
+                                          _editPrice(context, k, snap.data?[k]),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        SettingsGroup(
+                          title: 'Seanslar',
+                          children: [
+                            FutureBuilder<bool>(
+                              future: db.deductNoShow(),
+                              builder: (context, snap) =>
+                                  _NoShowSwitch(initial: snap.data ?? false),
+                            ),
+                          ],
+                        ),
+                        const SettingsGroup(
+                          title: 'Veli portalı',
+                          children: [PortalSection()],
+                        ),
+                      ],
+                    ),
                   ),
+                ),
               ],
             ),
-          ),
-          const Divider(),
-          FutureBuilder<bool>(
-            future: db.deductNoShow(),
-            builder: (context, snap) =>
-                _NoShowSwitch(initial: snap.data ?? false),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.key),
-            title: const Text('Claude API anahtarı'),
-            subtitle: const Text(
-              'Asistan için gerekli; cihazın güvenli deposunda saklanır',
-            ),
-            onTap: () => showApiKeyDialog(context),
-          ),
-          const Divider(),
-          const PortalSection(),
-          ListTile(
-            leading: const Icon(Icons.download),
-            title: const Text('Veli portalından içe aktar'),
-            subtitle: const Text('Portaldan elle indirilen dosyayı seç'),
-            onTap: () => _importPortal(context),
           ),
         ],
       ),
@@ -98,96 +133,6 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-/// Dosyayı seçtirir, önizleme gösterir, onay gelirse aktarır.
-Future<void> _importPortal(BuildContext context) async {
-  final db = DbScope.of(context);
-  final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(
-        label: 'Portal dışa aktarımı',
-        extensions: ['json', 'csv'],
-        uniformTypeIdentifiers: [
-          'public.json',
-          'public.comma-separated-values-text',
-        ],
-      ),
-    ],
-  );
-  if (file == null) return;
-  final PortalExport data;
-  try {
-    data = PortalExport.parse(await file.readAsString());
-  } on FormatException catch (e) {
-    if (context.mounted) toast(context, e.message);
-    return;
-  }
-  final preview = await db.importPortal(data, apply: false);
-  if (!context.mounted) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      title: const Text('Veli portalından içe aktar'),
-      content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${preview.childrenAdded} yeni çocuk, '
-              '${preview.appointmentsAdded} randevu, '
-              '${preview.paymentsAdded} ödeme, '
-              '${preview.healthAdded} sağlık kaydı gelecek.',
-            ),
-            if (preview.childrenExisting > 0)
-              Text(
-                '${preview.childrenExisting} çocuk zaten var, '
-                'bilgilerine dokunulmayacak.',
-              ),
-            if (preview.nameClashes.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              const Text(
-                'Bu adlarla elle girilmiş kayıt var; aktarınca iki kez '
-                'görünecekler. Elle girileni sonra silebilirsin:',
-              ),
-              for (final n in preview.nameClashes) Text('• $n'),
-            ],
-            if (preview.problems.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                'Aktarılamaz, önce portalda düzeltilmeli:',
-                style: TextStyle(color: Theme.of(c).colorScheme.error),
-              ),
-              for (final p in preview.problems) Text('• $p'),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(c, false),
-          child: const Text('Vazgeç'),
-        ),
-        FilledButton(
-          onPressed: preview.problems.isEmpty
-              ? () => Navigator.pop(c, true)
-              : null,
-          child: const Text('Aktar'),
-        ),
-      ],
-    ),
-  );
-  if (ok != true) return;
-  final r = await db.importPortal(data, apply: true);
-  if (!context.mounted) return;
-  toast(
-    context,
-    r.applied
-        ? '${r.childrenAdded} çocuk aktarıldı. İndirdiğin dosyada sağlık '
-              'bilgisi var, şimdi silebilirsin.'
-        : 'Aktarılamadı: ${r.problems.join('; ')}',
-  );
-}
-
 class _NoShowSwitch extends StatefulWidget {
   const _NoShowSwitch({required this.initial});
   final bool initial;
@@ -217,4 +162,45 @@ class _NoShowSwitchState extends State<_NoShowSwitch> {
       await DbScope.of(context).setDeductNoShow(v);
     },
   );
+}
+
+/// Ayarlar'da başlıklı beyaz grup.
+class SettingsGroup extends StatelessWidget {
+  const SettingsGroup({
+    super.key,
+    required this.title,
+    required this.children,
+    this.note,
+  });
+  final String title;
+  final String? note;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(title, style: t.titleMedium),
+          ),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 8),
+              child: Text(note!, style: t.bodySmall),
+            ),
+        ],
+      ),
+    );
+  }
 }

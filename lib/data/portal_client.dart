@@ -37,7 +37,7 @@ abstract class PortalSessionStore {
   Future<void> write(String key, String? value);
 }
 
-/// Mac/iPhone: Anahtar Zinciri, Windows: Kimlik Bilgileri Yöneticisi.
+/// Mac/iPhone: Anahtar Zinciri.
 class SecurePortalSessionStore implements PortalSessionStore {
   // ApiKeyStore ile aynı nedenle Mac'te eski tip anahtar zinciri.
   static final _storage = Platform.isMacOS

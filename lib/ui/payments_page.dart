@@ -4,6 +4,7 @@ import '../data/database.dart';
 import 'children_page.dart';
 import 'common.dart';
 import 'money_dialogs.dart';
+import 'theme.dart';
 
 /// Borçlu aileler, en yüksek borç üstte.
 class PaymentsPage extends StatelessWidget {
@@ -13,7 +14,6 @@ class PaymentsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final db = DbScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ödemeler')),
       body: StreamBuilder<List<ChildrenData>>(
         stream: db.watchChildren(),
         builder: (context, kidsSnap) => StreamBuilder<Map<String, Account>>(
@@ -31,47 +31,65 @@ class PaymentsPage extends StatelessWidget {
               0,
               (s, k) => s + acc[k.id]!.balance,
             );
-            if (accSnap.hasData && debtors.isEmpty) {
-              return const Center(child: Text('Borcu olan aile yok.'));
-            }
-            return ListView(
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ListTile(
-                  title: Text(
-                    '${debtors.length} ailede toplam ${tl(total)} alacak',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                const PageHeader(title: 'Ödemeler'),
+                Expanded(
+                  child: accSnap.hasData && debtors.isEmpty
+                      ? const Center(child: Text('Borcu olan aile yok.'))
+                      : ListView(
+                          padding: pagePadding(context),
+                          children: [
+                            Panel(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Bekleyen alacak',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
+                                  ),
+                                  Text(
+                                    tl(total),
+                                    style: const TextStyle(
+                                      fontSize: 40,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.8,
+                                      color: Palette.gul,
+                                      fontFeatures: tabular,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${debtors.length} aile, en yüksek borç '
+                                    'üstte',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Panel(
+                              child: Column(
+                                children: [
+                                  for (var i = 0; i < debtors.length; i++) ...[
+                                    if (i > 0) const Divider(indent: 76),
+                                    _row(
+                                      context,
+                                      debtors[i],
+                                      acc[debtors[i].id]!.balance,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
-                for (final k in debtors)
-                  ListTile(
-                    title: Text(k.fullName),
-                    subtitle: Text(
-                      k.guardianName.isEmpty
-                          ? k.code
-                          : '${k.code} · ${k.guardianName}',
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(tl(acc[k.id]!.balance)),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          tooltip: 'Ödeme al',
-                          icon: const Icon(Icons.add_card),
-                          onPressed: () => showAddPayment(context, k.id),
-                        ),
-                      ],
-                    ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DbScope(
-                          db: db,
-                          child: ChildDetailPage(childId: k.id),
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             );
           },
@@ -79,4 +97,32 @@ class PaymentsPage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _row(BuildContext context, ChildrenData k, int balance) => ListTile(
+    leading: Initials(k.fullName),
+    title: Text(k.fullName),
+    subtitle: k.guardianName.isEmpty ? null : Text('Veli: ${k.guardianName}'),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          tl(balance),
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: Palette.gul,
+            fontFeatures: tabular,
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
+          tooltip: 'Ödeme al',
+          icon: const Icon(Icons.add_card),
+          color: Palette.yosun,
+          onPressed: () => showAddPayment(context, k.id),
+        ),
+      ],
+    ),
+    onTap: () => openChild(context, k.id),
+  );
 }
