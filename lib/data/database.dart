@@ -146,6 +146,18 @@ class ChildHealth extends Table {
   Set<Column> get primaryKey => {childId};
 }
 
+/// Veli portalından gelmiş kayıtlar. Eşitlemede portalda artık olmayan
+/// kayıtları bulmak için tutulur; uygulamada açılan kayıtlar burada yoktur
+/// ve eşitleme onlara dokunmaz.
+class PortalRows extends Table {
+  /// `children`, `appointments` ya da `payments`.
+  TextColumn get kind => text()();
+  TextColumn get id => text()();
+
+  @override
+  Set<Column> get primaryKey => {kind, id};
+}
+
 /// Veritabanının klasörü: buluta eşitlenebilen Belgeler yerine yalnızca bu
 /// cihazda kalan uygulama klasörü (Windows: %LOCALAPPDATA%\merve_asistan,
 /// Mac ve iPhone: Application Support).
@@ -202,6 +214,7 @@ class DocumentRow {
     Packages,
     Payments,
     Settings,
+    PortalRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -217,7 +230,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -230,6 +243,7 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(childHealth);
+      if (from < 3) await m.createTable(portalRows);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

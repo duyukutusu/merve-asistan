@@ -3436,6 +3436,210 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $PortalRowsTable extends PortalRows
+    with TableInfo<$PortalRowsTable, PortalRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PortalRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, id];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'portal_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PortalRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, id};
+  @override
+  PortalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PortalRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+    );
+  }
+
+  @override
+  $PortalRowsTable createAlias(String alias) {
+    return $PortalRowsTable(attachedDatabase, alias);
+  }
+}
+
+class PortalRow extends DataClass implements Insertable<PortalRow> {
+  /// `children`, `appointments` ya da `payments`.
+  final String kind;
+  final String id;
+  const PortalRow({required this.kind, required this.id});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['id'] = Variable<String>(id);
+    return map;
+  }
+
+  PortalRowsCompanion toCompanion(bool nullToAbsent) {
+    return PortalRowsCompanion(kind: Value(kind), id: Value(id));
+  }
+
+  factory PortalRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PortalRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      id: serializer.fromJson<String>(json['id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'id': serializer.toJson<String>(id),
+    };
+  }
+
+  PortalRow copyWith({String? kind, String? id}) =>
+      PortalRow(kind: kind ?? this.kind, id: id ?? this.id);
+  PortalRow copyWithCompanion(PortalRowsCompanion data) {
+    return PortalRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PortalRow(')
+          ..write('kind: $kind, ')
+          ..write('id: $id')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, id);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PortalRow && other.kind == this.kind && other.id == this.id);
+}
+
+class PortalRowsCompanion extends UpdateCompanion<PortalRow> {
+  final Value<String> kind;
+  final Value<String> id;
+  final Value<int> rowid;
+  const PortalRowsCompanion({
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PortalRowsCompanion.insert({
+    required String kind,
+    required String id,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       id = Value(id);
+  static Insertable<PortalRow> custom({
+    Expression<String>? kind,
+    Expression<String>? id,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PortalRowsCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? id,
+    Value<int>? rowid,
+  }) {
+    return PortalRowsCompanion(
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PortalRowsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3447,6 +3651,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PackagesTable packages = $PackagesTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $PortalRowsTable portalRows = $PortalRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3460,6 +3665,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     packages,
     payments,
     settings,
+    portalRows,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6363,6 +6569,143 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$PortalRowsTableCreateCompanionBuilder = PortalRowsCompanion Function({
+  required String kind,
+  required String id,
+  Value<int> rowid,
+});
+typedef $$PortalRowsTableUpdateCompanionBuilder = PortalRowsCompanion Function({
+  Value<String> kind,
+  Value<String> id,
+  Value<int> rowid,
+});
+
+class $$PortalRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $PortalRowsTable> {
+  $$PortalRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PortalRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PortalRowsTable> {
+  $$PortalRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PortalRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PortalRowsTable> {
+  $$PortalRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+}
+
+class $$PortalRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PortalRowsTable,
+          PortalRow,
+          $$PortalRowsTableFilterComposer,
+          $$PortalRowsTableOrderingComposer,
+          $$PortalRowsTableAnnotationComposer,
+          $$PortalRowsTableCreateCompanionBuilder,
+          $$PortalRowsTableUpdateCompanionBuilder,
+          (
+            PortalRow,
+            BaseReferences<_$AppDatabase, $PortalRowsTable, PortalRow>,
+          ),
+          PortalRow,
+          PrefetchHooks Function()
+        > {
+  $$PortalRowsTableTableManager(_$AppDatabase db, $PortalRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PortalRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PortalRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PortalRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> kind = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => PortalRowsCompanion(kind: kind, id: id, rowid: rowid),
+          createCompanionCallback: ({
+            required String kind,
+            required String id,
+            Value<int> rowid = const Value.absent(),
+          }) => PortalRowsCompanion.insert(kind: kind, id: id, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PortalRowsTable, PortalRow>(table),
+                  BaseReferences<_$AppDatabase, $PortalRowsTable, PortalRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PortalRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PortalRowsTable,
+      PortalRow,
+      $$PortalRowsTableFilterComposer,
+      $$PortalRowsTableOrderingComposer,
+      $$PortalRowsTableAnnotationComposer,
+      $$PortalRowsTableCreateCompanionBuilder,
+      $$PortalRowsTableUpdateCompanionBuilder,
+      (PortalRow, BaseReferences<_$AppDatabase, $PortalRowsTable, PortalRow>),
+      PortalRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6383,4 +6726,6 @@ class $AppDatabaseManager {
       $$PaymentsTableTableManager(_db, _db.payments);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$PortalRowsTableTableManager get portalRows =>
+      $$PortalRowsTableTableManager(_db, _db.portalRows);
 }

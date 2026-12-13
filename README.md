@@ -75,7 +75,25 @@ Geliştirmede `ANTHROPIC_API_KEY` ortam değişkeni de okunur.
   yoksa güncel tek seans fiyatı yazılır. Değerlendirme, başlangıç paketine dahildir.
 - Bakiye = paketler + paket dışı ücretler − ödemeler.
 
-## Veli portalından aktarım (tek seferlik)
+## Portaldan eşitleme
+
+Ana kayıt veli portalıdır (Supabase); uygulamanın yerel veritabanı onun
+kopyasıdır. Değişiklikler portala yazılır, uygulama portaldan indirir.
+
+1. Ayarlar → **Portaldan eşitle** → Merve'nin portal e-posta ve şifresi.
+   Şifre saklanmaz; oturum anahtar zincirinde durur. Yalnızca klinik hesabı
+   (`owner`) kabul edilir, veli hesabıyla girilemez.
+2. Sonra yan menünün altındaki ⟳ düğmesi ya da aynı satır tek tıkla eşitler.
+   **Uygulama açılınca eşitle** açılırsa her açılışta sessizce eşitler.
+
+Portaldan gelen çocuk, seans, ödeme ve sağlık kayıtları portaldakiyle aynı
+yapılır, portalda silinenler uygulamadan da silinir. Uygulamada açılan
+kayıtlara ve portalda olmayan alanlara (çocuk kodu, okul, paket, belge,
+makbuz no, notun "Portaldan:" dışındaki satırları) dokunulmaz. Portaldan
+gelmiş bir kaydı uygulamada değiştirmek bir sonraki eşitlemede geri alınır.
+Portala hiçbir şey yazılmaz; istekler yalnızca okuma (`select`) yapar.
+
+## Veli portalından aktarım (dosyayla, tek seferlik)
 
 1. Uygulama kapalıyken veritabanını yedekle (Mac:
    `~/Library/Containers/<uygulama>/Data/Library/Application Support/<uygulama>/merve_asistan.sqlite`,

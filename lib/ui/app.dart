@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
+import '../data/portal_import.dart';
 import 'assistant_page.dart';
 import 'calendar_page.dart';
 import 'children_page.dart';
 import 'common.dart';
 import 'documents_page.dart';
 import 'payments_page.dart';
+import 'portal_sync.dart';
 import 'settings_page.dart';
 
 class MerveAsistanApp extends StatelessWidget {
@@ -61,6 +63,16 @@ class _ShellState extends State<Shell> {
   int _index = 0;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (await DbScope.of(context).portalSyncOnStart() && mounted) {
+        await syncFromPortal(context, quiet: true);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 700;
     final body = IndexedStack(
@@ -75,6 +87,14 @@ class _ShellState extends State<Shell> {
               selectedIndex: _index,
               onDestinationSelected: (i) => setState(() => _index = i),
               labelType: NavigationRailLabelType.all,
+              trailing: Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: IconButton(
+                  icon: const Icon(Icons.sync),
+                  tooltip: 'Portaldan eşitle',
+                  onPressed: () => syncFromPortal(context),
+                ),
+              ),
               destinations: [
                 for (final d in _dests)
                   NavigationRailDestination(
