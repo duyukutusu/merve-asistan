@@ -15,8 +15,8 @@ part 'database.g.dart';
 
 const _uuid = Uuid();
 
-/// Çocuk ve ailesi. Veli portalındaki `children` tablosuyla aynı kodu (C-014)
-/// kullanır; yapay zekâya yalnızca bu kod gider.
+/// Çocuk ve ailesi. Kod (C-014) yalnızca iç kayıt numarasıdır; ekranda ve
+/// asistanda çocuk adıyla anılır.
 class Children extends Table {
   TextColumn get id => text().clientDefault(() => _uuid.v4())();
   TextColumn get code => text().unique()();
@@ -159,14 +159,9 @@ class PortalRows extends Table {
 }
 
 /// Veritabanının klasörü: buluta eşitlenebilen Belgeler yerine yalnızca bu
-/// cihazda kalan uygulama klasörü (Windows: %LOCALAPPDATA%\merve_asistan,
-/// Mac ve iPhone: Application Support).
+/// cihazda kalan uygulama klasörü (Mac ve iPhone: Application Support).
 Future<Directory> localDataDirectory() async {
-  final dir = Platform.isWindows
-      ? Directory(
-          p.join(Platform.environment['LOCALAPPDATA']!, 'merve_asistan'),
-        )
-      : await getApplicationSupportDirectory();
+  final dir = await getApplicationSupportDirectory();
   await dir.create(recursive: true);
   // İlk sürümler Belgeler'e yazıyordu; oradaki dosya bir kez buraya taşınır.
   final old = (await getApplicationDocumentsDirectory()).path;

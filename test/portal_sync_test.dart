@@ -13,17 +13,9 @@ import 'package:merve_asistan/data/portal_import.dart';
 
 /// Uydurma portal verisi (portal_import_test ile aynı dosya), her çağrıda
 /// değiştirilebilir yeni bir kopya.
-Json fixture() {
-  final csv = File('test/fixtures/portal_export.csv').readAsStringSync();
-  return jsonDecode(
-    csv
-        .substring(csv.indexOf('\n') + 1)
-        .trim()
-        .replaceFirst(RegExp(r'^"'), '')
-        .replaceFirst(RegExp(r'"$'), '')
-        .replaceAll('""', '"'),
-  ) as Json;
-}
+Json fixture() =>
+    jsonDecode(File('test/fixtures/portal_export.json').readAsStringSync())
+        as Json;
 
 const kid1 = '11111111-0000-0000-0000-000000000001';
 const kid2 = '11111111-0000-0000-0000-000000000002';

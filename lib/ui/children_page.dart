@@ -5,6 +5,7 @@ import '../data/enums.dart';
 import 'appointment_dialogs.dart';
 import 'common.dart';
 import 'money_dialogs.dart';
+import 'theme.dart';
 
 class ChildrenPage extends StatefulWidget {
   const ChildrenPage({super.key});
@@ -19,92 +20,162 @@ class _ChildrenPageState extends State<ChildrenPage> {
   @override
   Widget build(BuildContext context) {
     final db = DbScope.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: TextField(
-          decoration: const InputDecoration(
-            hintText: 'Çocuk ara',
-            prefixIcon: Icon(Icons.search),
-            border: InputBorder.none,
-          ),
-          onChanged: (s) => setState(() => _query = s.toLowerCase()),
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final search = SizedBox(
+      width: narrow ? double.infinity : 280,
+      child: TextField(
+        decoration: const InputDecoration(
+          hintText: 'Çocuk ara',
+          prefixIcon: Icon(Icons.search),
+          isDense: true,
         ),
+        onChanged: (s) => setState(() => _query = s.toLowerCase()),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: () => showChildForm(context),
-        icon: const Icon(Icons.person_add),
-        label: const Text('Yeni aile'),
-      ),
+    );
+    return Scaffold(
+      floatingActionButton: narrow
+          ? FloatingActionButton.extended(
+              heroTag: null,
+              onPressed: () => showChildForm(context),
+              icon: const Icon(Icons.person_add_alt),
+              label: const Text('Yeni aile'),
+            )
+          : null,
       body: StreamBuilder<List<ChildrenData>>(
         stream: db.watchChildren(),
         builder: (context, snap) {
-          final kids = (snap.data ?? const <ChildrenData>[])
+          final all = snap.data ?? const <ChildrenData>[];
+          final kids = all
               .where((k) => k.fullName.toLowerCase().contains(_query))
               .toList();
-          if (snap.hasData && kids.isEmpty) {
-            return const Center(child: Text('Henüz kayıt yok.'));
-          }
-          return StreamBuilder<Map<String, Account>>(
-            stream: db.watchAccounts(),
-            builder: (context, acc) => StreamBuilder(
-              stream: db.watchDocumentStatuses(),
-              builder: (context, docs) => ListView.separated(
-                itemCount: kids.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final k = kids[i];
-                  final a = acc.data?[k.id];
-                  final missing = documentRowsFor(docs.data?[k.id])
-                      .where((r) => r.isMissing)
-                      .length;
-                  return ListTile(
-                    title: Text(k.fullName),
-                    subtitle: Text(
-                      [
-                        k.code,
-                        k.status.label,
-                        if (a != null && a.sessionsLeft > 0)
-                          '${a.sessionsLeft} seans kaldı',
-                      ].join(' · '),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeader(
+                title: 'Çocuklar',
+                subtitle: snap.hasData ? '${all.length} kayıt' : null,
+                actions: [
+                  search,
+                  if (!narrow)
+                    FilledButton.icon(
+                      onPressed: () => showChildForm(context),
+                      icon: const Icon(Icons.person_add_alt),
+                      label: const Text('Yeni aile'),
                     ),
-                    trailing: Wrap(
-                      spacing: 6,
-                      children: [
-                        if (missing > 0)
-                          Chip(
-                            avatar: const Icon(Icons.description, size: 16),
-                            label: Text('$missing eksik'),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        if (a != null && a.balance > 0)
-                          Chip(
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .errorContainer,
-                            label: Text(tl(a.balance)),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                      ],
-                    ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DbScope(
-                          db: db,
-                          child: ChildDetailPage(childId: k.id),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                ],
               ),
-            ),
+              Expanded(
+                child: snap.hasData && kids.isEmpty
+                    ? Center(
+                        child: Text(
+                          all.isEmpty
+                              ? 'Henüz kayıt yok. "Yeni aile" ile ekleyin.'
+                              : 'Bu adla kayıt yok.',
+                        ),
+                      )
+                    : _ChildList(kids: kids),
+              ),
+            ],
           );
         },
       ),
     );
   }
+}
+
+class _ChildList extends StatelessWidget {
+  const _ChildList({required this.kids});
+  final List<ChildrenData> kids;
+
+  @override
+  Widget build(BuildContext context) {
+    final db = DbScope.of(context);
+    return StreamBuilder<Map<String, Account>>(
+      stream: db.watchAccounts(),
+      builder: (context, acc) => StreamBuilder(
+        stream: db.watchDocumentStatuses(),
+        builder: (context, docs) => ListView(
+          padding: pagePadding(context),
+          children: [
+            Panel(
+              child: Column(
+                children: [
+                  for (var i = 0; i < kids.length; i++) ...[
+                    if (i > 0) const Divider(indent: 76),
+                    _childRow(
+                      context,
+                      kids[i],
+                      acc.data?[kids[i].id],
+                      documentRowsFor(docs.data?[kids[i].id])
+                          .where((r) => r.isMissing)
+                          .length,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _childRow(
+    BuildContext context,
+    ChildrenData k,
+    Account? a,
+    int missing,
+  ) {
+    final tags = [
+      if (missing > 0)
+        Tag(
+          '$missing eksik',
+          icon: Icons.description_outlined,
+          color: Palette.gul,
+          background: Palette.gulAcik,
+        ),
+      if (a != null && a.balance > 0)
+        Tag(tl(a.balance), color: Palette.gul, background: Palette.gulAcik),
+    ];
+    final info = Text(
+      [
+        k.status.label,
+        if (a != null && a.sessionsLeft > 0) '${a.sessionsLeft} seans kaldı',
+      ].join(', '),
+    );
+    // iPhone'da etiketler adın altına iner, ad sıkışmasın.
+    final narrow = MediaQuery.sizeOf(context).width < 700;
+    return ListTile(
+      leading: Initials(k.fullName),
+      title: Text(k.fullName),
+      subtitle: narrow && tags.isNotEmpty
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                info,
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 6, children: tags),
+              ],
+            )
+          : info,
+      trailing: narrow ? null : Wrap(spacing: 6, children: tags),
+      onTap: () => openChild(context, k.id),
+    );
+  }
+}
+
+/// Çocuk kartını açar.
+void openChild(BuildContext context, String id) {
+  final db = DbScope.of(context);
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => DbScope(
+        db: db,
+        child: ChildDetailPage(childId: id),
+      ),
+    ),
+  );
 }
 
 /// Yeni aile ya da düzenleme formu.
@@ -210,35 +281,37 @@ class ChildDetailPage extends StatelessWidget {
       builder: (context, snap) {
         final k = snap.data?.where((c) => c.id == childId).firstOrNull;
         if (k == null) return const Scaffold();
+        final wide = MediaQuery.sizeOf(context).width >= 1000;
+        final left = [
+          _AccountSummary(childId: k.id),
+          _Section('Belgeler', child: DocumentChecklist(childId: k.id)),
+          if (k.notes.isNotEmpty) _Section('Notlar', child: Text(k.notes)),
+          _HealthSection(childId: k.id),
+        ];
+        final right = [
+          _Section('Paketler', child: _PackageList(childId: k.id)),
+          _Section('Ödemeler', child: _PaymentList(childId: k.id)),
+        ];
         return Scaffold(
-          appBar: AppBar(
-            title: Text('${k.fullName} · ${k.code}'),
-            actions: [
-              IconButton(
-                tooltip: 'Bilgileri düzenle',
-                icon: const Icon(Icons.edit),
-                onPressed: () => showChildForm(context, child: k),
-              ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                [
+              PageHeader(
+                leading: IconButton(
+                  tooltip: 'Geri',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.maybePop(context),
+                ),
+                title: k.fullName,
+                subtitle: [
                   k.status.label,
                   if (k.guardianName.isNotEmpty) 'Veli: ${k.guardianName}',
                   if (k.guardianPhone.isNotEmpty) k.guardianPhone,
                   if (k.school.isNotEmpty) k.school,
-                ].join(' · '),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.event),
+                ].join(', '),
+                actions: [
+                  FilledButton.icon(
+                    icon: const Icon(Icons.event_outlined),
                     label: const Text('Randevu ver'),
                     onPressed: () => showAddAppointment(
                       context,
@@ -246,26 +319,40 @@ class ChildDetailPage extends StatelessWidget {
                       childId: k.id,
                     ),
                   ),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.inventory_2),
-                    label: const Text('Paket sat'),
-                    onPressed: () => showSellPackage(context, k.id),
-                  ),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.payments),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.payments_outlined),
                     label: const Text('Ödeme al'),
                     onPressed: () => showAddPayment(context, k.id),
                   ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.inventory_2_outlined),
+                    label: const Text('Paket sat'),
+                    onPressed: () => showSellPackage(context, k.id),
+                  ),
+                  IconButton(
+                    tooltip: 'Bilgileri düzenle',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => showChildForm(context, child: k),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
-              _AccountSummary(childId: k.id),
-              const SizedBox(height: 16),
-              if (k.notes.isNotEmpty) _Section('Notlar', child: Text(k.notes)),
-              _HealthSection(childId: k.id),
-              _Section('Belgeler', child: DocumentChecklist(childId: k.id)),
-              _Section('Paketler', child: _PackageList(childId: k.id)),
-              _Section('Ödemeler', child: _PaymentList(childId: k.id)),
+              Expanded(
+                child: ListView(
+                  padding: pagePadding(context),
+                  children: wide
+                      ? [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: Column(children: left)),
+                              const SizedBox(width: 20),
+                              Expanded(child: Column(children: right)),
+                            ],
+                          ),
+                        ]
+                      : [...left, ...right],
+                ),
+              ),
             ],
           ),
         );
@@ -282,13 +369,16 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
-        child,
-      ],
+    child: Panel(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
     ),
   );
 }
@@ -316,7 +406,19 @@ class _HealthSection extends StatelessWidget {
           'Sağlık',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final e in rows) Text('${e.key}: ${e.value}')],
+            children: [
+              for (final e in rows)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(e.key, style: Theme.of(context).textTheme.bodySmall),
+                      Text(e.value),
+                    ],
+                  ),
+                ),
+            ],
           ),
         );
       },
@@ -336,19 +438,51 @@ class _AccountSummary extends StatelessWidget {
       builder: (context, snap) {
         final a = snap.data?[childId];
         if (a == null) return const SizedBox.shrink();
-        final cs = Theme.of(context).colorScheme;
-        final text = a.balance > 0
-            ? 'Borç: ${tl(a.balance)}'
+        final (label, amount, color) = a.balance > 0
+            ? ('Borç', tl(a.balance), Palette.gul)
             : a.balance < 0
-            ? 'Fazla ödeme: ${tl(-a.balance)}'
-            : 'Hesap kapalı';
-        return Card(
-          color: a.balance > 0 ? cs.errorContainer : cs.secondaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              '$text · Toplam ücret ${tl(a.charged)} · Ödenen ${tl(a.paid)}'
-              '${a.sessionsLeft > 0 ? ' · Pakette ${a.sessionsLeft} seans' : ''}',
+            ? ('Fazla ödeme', tl(-a.balance), Palette.yosun)
+            : ('Hesap kapalı', tl(0), Palette.yosun);
+        final t = Theme.of(context).textTheme;
+        Widget stat(String l, String v) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l, style: t.bodySmall),
+              const SizedBox(height: 2),
+              Text(v, style: t.titleSmall?.copyWith(fontFeatures: tabular)),
+            ],
+          ),
+        );
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Panel(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: t.bodyMedium?.copyWith(color: color)),
+                Text(
+                  amount,
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: color,
+                    fontFeatures: tabular,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    stat('Toplam ücret', tl(a.charged)),
+                    stat('Ödenen', tl(a.paid)),
+                    stat('Pakette kalan', '${a.sessionsLeft} seans'),
+                  ],
+                ),
+              ],
             ),
           ),
         );
@@ -407,10 +541,17 @@ class DocumentChip extends StatelessWidget {
           color: done ? cs.primary : (row.isMissing ? cs.error : cs.outline),
         ),
         label: Text(
-          '${row.kind.label}${row.kind.required ? '' : ' (isteğe bağlı)'}'
-          '${done ? '' : ' · ${row.status.label}'}',
+          done
+              ? row.kind.label
+              : !row.kind.required && row.status == DocumentStatus.eksik
+              // iPhone'da sığmaz; isteğe bağlı olduğu beyaz zeminden belli.
+              ? (MediaQuery.sizeOf(context).width < 700
+                    ? row.kind.label
+                    : '${row.kind.label} (isteğe bağlı)')
+              : '${row.kind.label}: ${row.status.label.toLowerCase()}',
         ),
         backgroundColor: row.isMissing ? cs.errorContainer : null,
+        side: row.isMissing ? BorderSide.none : null,
       ),
     );
   }
@@ -431,11 +572,17 @@ class _PackageList extends StatelessWidget {
           children: [
             for (final p in list)
               ListTile(
-                dense: true,
                 contentPadding: EdgeInsets.zero,
                 title: Text(p.kind.label),
                 subtitle: Text(dayMonth.format(p.purchasedOn)),
-                trailing: Text(tl(p.price)),
+                trailing: Text(
+                  tl(p.price),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: tabular,
+                  ),
+                ),
               ),
           ],
         );
@@ -459,15 +606,22 @@ class _PaymentList extends StatelessWidget {
           children: [
             for (final p in list)
               ListTile(
-                dense: true,
                 contentPadding: EdgeInsets.zero,
-                title: Text('${tl(p.amount)} · ${p.method.label}'),
+                title: Text(dayMonth.format(p.paidOn)),
                 subtitle: Text(
                   [
-                    dayMonth.format(p.paidOn),
+                    p.method.label,
                     p.timing.label,
                     if (p.note.isNotEmpty) p.note,
-                  ].join(' · '),
+                  ].join(', '),
+                ),
+                trailing: Text(
+                  tl(p.amount),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: tabular,
+                  ),
                 ),
               ),
           ],

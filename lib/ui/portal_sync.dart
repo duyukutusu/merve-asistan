@@ -186,7 +186,6 @@ class _PortalSectionState extends State<PortalSection> {
     final last = _last;
     return Column(
       children: [
-        const ListTile(title: Text('Veli portalı'), dense: true),
         ListTile(
           leading: const Icon(Icons.sync),
           title: const Text('Portaldan eşitle'),
@@ -194,8 +193,8 @@ class _PortalSectionState extends State<PortalSection> {
             _email == null
                 ? 'Önce portal hesabınla giriş yap'
                 : last == null
-                ? '$_email · henüz eşitlenmedi'
-                : '$_email · son eşitleme ${dayMonth.format(last)} '
+                ? '$_email\nhenüz eşitlenmedi'
+                : '$_email\nson eşitleme ${dayMonth.format(last)} '
                       '${hm.format(last)}',
           ),
           onTap: () async {

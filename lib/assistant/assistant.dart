@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import '../data/database.dart';
 import '../data/enums.dart';
 import 'claude_client.dart';
-import 'pseudonymizer.dart';
 
 /// Merve'nin onayını bekleyen tek bir değişiklik.
 class PendingChange {
@@ -24,7 +23,7 @@ class _ApplyContext {
   _ApplyContext(this.db);
   final AppDatabase db;
 
-  /// Bu onayda yeni açılan çocuklar: KISI-n → çocuk id.
+  /// Bu onayda yeni açılan çocuklar: ad → çocuk id.
   final created = <String, String>{};
 }
 
@@ -58,8 +57,7 @@ Future<int> applyChanges(AppDatabase db, List<PendingChange> changes) async {
 /// Bir sesli/yazılı komutu Claude ile değişiklik listesine çevirir.
 ///
 /// Claude veriyi değiştiremez: yazma araçları yalnızca [PendingChange]
-/// üretir. Okuma araçları (randevu listesi, çocuk özeti) hemen çalışır ve
-/// kimliksiz veri döner.
+/// üretir. Okuma araçları (randevu listesi, çocuk özeti) hemen çalışır.
 class Assistant {
   Assistant(this.db, this.client, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
@@ -72,17 +70,12 @@ class Assistant {
 
   Future<AssistantResult> run(String command) async {
     final kids = await db.select(db.children).get();
-    final ps = Pseudonymizer([
-      for (final k in kids)
-        ChildAlias(id: k.id, code: k.code, fullName: k.fullName),
-    ]);
-    final session = _Session(db, ps, kids, _now());
-    final hidden = ps.hide(command);
+    final session = _Session(db, kids, _now());
 
     final messages = <Map<String, dynamic>>[
       {
         'role': 'user',
-        'content': '${session.context()}\n\nMerve\'nin komutu:\n$hidden',
+        'content': '${session.context()}\n\nMerve\'nin komutu:\n$command',
       },
     ];
     String reply = '';
@@ -133,7 +126,7 @@ class Assistant {
       messages.add({'role': 'user', 'content': results});
     }
     return AssistantResult(
-      reply: ps.reveal(reply),
+      reply: reply,
       changes: session.changes,
       openChildIds: session.openChildIds,
     );
@@ -143,14 +136,14 @@ class Assistant {
 Sen Ergoterapist Merve'nin asistanısın. Merve sesli ya da yazılı kısa komutlar verir; sen bunları araç çağrılarına çevirirsin.
 
 Kurallar:
-- Çocuklar kodla anılır (C-001 gibi). Kimlik bilgisi sana hiç gelmez. KISI-1, KISI-2 gibi kodlar, kayıtlı olmayan ve gizlenmiş bir kişi adıdır. Bir KISI kodu yeni bir çocuğun adıysa önce create_child ile kayıt aç, sonra aynı KISI kodunu çocuk olarak kullan. Merve "KISI-1 diye bir çocuk olsun" ya da "yeni aile aradı" derse bu durumdur.
+- Çocukları araçlara kayıtlı çocuklar listesinde yazdığı gibi, tam adıyla ver. Merve yalnızca ilk adı söylerse listedeki eşleşen çocuğu kullan; birden fazla eşleşme varsa hangisi olduğunu sor. Listede olmayan bir ad yeni bir çocuksa önce create_child ile kayıt aç, sonra aynı adı çocuk olarak kullan.
 - Yazma araçları hiçbir şeyi hemen değiştirmez; Merve'nin onay listesine ekler. Bu yüzden "yapayım mı" diye sorma; komuttaki her işi doğrudan araçla öner.
 - Var olan bir randevuyu taşımak, iptal etmek ya da durumunu değiştirmek için önce list_appointments ile randevu kodunu (R1 gibi) bul.
 - Tarihler Türkiye saatiyle. "Yarın", "perşembe", "haftaya salı" gibi ifadeleri verilen bugünün tarihine göre çöz. Saat söylenmediyse ve gerekliyse tahmin etme, eksik olduğunu söyle.
 - Ödeme yöntemi söylenmediyse nakit varsayma; eksik olduğunu belirt ve o ödemeyi önerme.
 - "Raporunu göster", "durumu ne" gibi isteklerde child_summary ile bilgiyi al, kısaca özetle ve open_child ile kartını aç.
 - Komut anlaşılmıyorsa ya da araçlarla yapılamıyorsa hiçbir araç çağırma, nedenini tek cümleyle söyle.
-- Son cevabın Merve'ye kısa bir Türkçe özet olsun: ne önerdiğini ya da neyi yapamadığını 1-3 cümleyle söyle. Çocuklardan kodlarıyla söz et (cihaz kodları isimle değiştirir).''';
+- Son cevabın Merve'ye kısa bir Türkçe özet olsun: ne önerdiğini ya da neyi yapamadığını 1-3 cümleyle söyle. Çocuklardan adlarıyla söz et.''';
 
   static final toolDefinitions = <Map<String, dynamic>>[
     _tool(
@@ -159,27 +152,27 @@ Kurallar:
       {
         'from': _str('Başlangıç tarihi, YYYY-MM-DD'),
         'to': _str('Bitiş tarihi (dahil), YYYY-MM-DD'),
-        'child': _str('İsteğe bağlı çocuk kodu; tümü için boş bırak'),
+        'child': _str('İsteğe bağlı çocuk adı; tümü için boş bırak'),
       },
       required: ['from', 'to'],
     ),
     _tool(
       'child_summary',
       'Bir çocuğun özeti: durum, bakiye, paketteki kalan seans, eksik belgeler, son seansların notları ve gelecek randevular.',
-      {'child': _str('Çocuk kodu')},
+      {'child': _str('Çocuğun adı')},
       required: ['child'],
     ),
     _tool(
       'open_child',
       'Merve\'nin ekranında çocuğun kartını açan bir düğme ekler.',
-      {'child': _str('Çocuk kodu')},
+      {'child': _str('Çocuğun adı')},
       required: ['child'],
     ),
     _tool(
       'create_child',
       'Yeni çocuk kaydı önerir.',
       {
-        'name': _str('Gizlenmiş ad kodu (KISI-1 gibi)'),
+        'name': _str('Çocuğun adı soyadı'),
         'status': _enum(['aday', 'aktif'], 'Varsayılan aday'),
         'guardian_phone': _str('Veli telefonu, biliniyorsa'),
       },
@@ -189,7 +182,9 @@ Kurallar:
       'create_appointment',
       'Yeni randevu önerir.',
       {
-        'child': _str('Çocuk kodu ya da yeni çocuk için KISI kodu'),
+        'child': _str(
+          'Çocuğun adı; yeni çocuk için create_child\'a verilen ad',
+        ),
         'kind': _enum(
           AppointmentKind.values.map((e) => e.name).toList(),
           'seans (40 dk), degerlendirme (60 dk), gorusme (aile görüşmesi, 30 dk)',
@@ -234,7 +229,7 @@ Kurallar:
       'record_payment',
       'Aileden alınan ödemeyi kaydetmeyi önerir.',
       {
-        'child': _str('Çocuk kodu'),
+        'child': _str('Çocuğun adı'),
         'amount': {'type': 'integer', 'description': 'Tutar, TL, kuruşsuz'},
         'method': _enum(
           PaymentMethod.values.map((e) => e.name).toList(),
@@ -252,7 +247,7 @@ Kurallar:
       'sell_package',
       'Aileye paket satışını önerir (güncel fiyattan).',
       {
-        'child': _str('Çocuk kodu'),
+        'child': _str('Çocuğun adı'),
         'package': _enum([
           'baslangicPaketi',
           'onluProgram',
@@ -264,7 +259,7 @@ Kurallar:
       'set_document_status',
       'Bir belgenin durumunu değiştirmeyi önerir.',
       {
-        'child': _str('Çocuk kodu'),
+        'child': _str('Çocuğun adı'),
         'document': _enum(
           DocumentKind.values.map((e) => e.name).toList(),
           DocumentKind.values.map((e) => '${e.name}: ${e.label}').join('; '),
@@ -309,16 +304,27 @@ class _ToolError implements Exception {
 
 /// Tek bir komutun araç çağrılarını yürütür.
 class _Session {
-  _Session(this.db, this.ps, this.kids, this.now);
+  _Session(this.db, this.kids, this.now) {
+    // Aynı adlı iki çocuk olursa ikincisi "Ad (2)" diye ayrılır.
+    for (final k in kids) {
+      var ref = k.fullName;
+      for (var n = 2; _refs.containsKey(ref); n++) {
+        ref = '${k.fullName} ($n)';
+      }
+      _refs[ref] = k.id;
+    }
+  }
   final AppDatabase db;
-  final Pseudonymizer ps;
   final List<ChildrenData> kids;
   final DateTime now;
+
+  /// Claude'a verilen çocuk adı → çocuk id.
+  final _refs = <String, String>{};
 
   final changes = <PendingChange>[];
   final openChildIds = <String>[];
   final _apptRefs = <String, String>{}; // R1 → randevu id
-  final _newChildren = <String>{}; // önerilen KISI-n
+  final _newChildren = <String>{}; // bu komutta önerilen yeni çocuklar
 
   static final _day = DateFormat('d MMMM EEEE', 'tr_TR');
   static final _hm = DateFormat('HH:mm', 'tr_TR');
@@ -327,12 +333,11 @@ class _Session {
   String context() {
     final roster = kids.isEmpty
         ? '(kayıtlı çocuk yok)'
-        : kids
-              .map(
-                (k) =>
-                    '${k.code}: ${_ageRange(k.birthDate)}, ${k.status.label}',
-              )
-              .join('\n');
+        : [
+            for (final e in _refs.entries)
+              '${e.key}: ${_ageRange(kids.firstWhere((k) => k.id == e.value).birthDate)}, '
+                  '${kids.firstWhere((k) => k.id == e.value).status.label}',
+          ].join('\n');
     return 'Bugün: ${_iso.format(now)} ${DateFormat('EEEE HH:mm', 'tr_TR').format(now)}\n'
         'Kayıtlı çocuklar:\n$roster';
   }
@@ -346,25 +351,32 @@ class _Session {
 
   // ------------------------------------------------------------ çözümleme
 
-  String _name(String ref) =>
-      ps.nameForCode(ref) ?? ps.placeholderName(ref) ?? ref;
+  String? _idOf(String ref) =>
+      _refs[ref] ??
+      _refs.entries
+          .where((e) => e.key.toLowerCase() == ref.toLowerCase())
+          .firstOrNull
+          ?.value;
+
+  /// Onay listesinde gösterilen ad (yazım farkı varsa kayıttaki ad).
+  String _name(String ref) {
+    final id = _idOf(ref);
+    return id == null ? ref : kids.firstWhere((k) => k.id == id).fullName;
+  }
 
   /// Var olan çocuk için id; yeni (bu komutta önerilen) çocuk için null.
   String? _child(Object? ref, {bool allowNew = true}) {
     final r = (ref as String?)?.trim() ?? '';
-    final id = ps.childIdForCode(r);
+    final id = _idOf(r);
     if (id != null) return id;
     if (allowNew && _newChildren.contains(r)) return null;
-    if (r.startsWith('KISI-')) {
-      throw _ToolError(
-        '$r kayıtlı bir çocuk değil. Yeni çocuksa önce create_child çağır.',
-      );
-    }
-    throw _ToolError('Çocuk kodu bulunamadı: "$r".');
+    throw _ToolError(
+      '"$r" kayıtlı çocuklar listesinde yok. Yeni çocuksa önce create_child çağır.',
+    );
   }
 
   Future<String> _resolveChild(_ApplyContext ctx, String ref) async {
-    final id = ps.childIdForCode(ref) ?? ctx.created[ref];
+    final id = _idOf(ref) ?? ctx.created[ref];
     if (id == null) throw StateError('$ref çözülemedi');
     return id;
   }
@@ -427,10 +439,10 @@ class _Session {
 
       case 'create_child':
         final token = (i['name'] as String?)?.trim() ?? '';
-        final real = ps.placeholderName(token);
-        if (real == null) {
+        if (token.isEmpty) throw _ToolError('Ad boş olamaz.');
+        if (_idOf(token) != null) {
           throw _ToolError(
-            'Ad bir KISI kodu olmalı (ör. KISI-1). Kayıtlı çocuk için yeni kayıt açma.',
+            '"$token" zaten kayıtlı. Kayıtlı çocuk için yeni kayıt açma.',
           );
         }
         final status = i['status'] == 'aktif'
@@ -440,9 +452,9 @@ class _Session {
         _newChildren.add(token);
         return _queued(
           _propose(
-            'Yeni çocuk kaydı: $real (${status.label})${phone.isEmpty ? '' : ', veli tel. $phone'}',
+            'Yeni çocuk kaydı: $token (${status.label})${phone.isEmpty ? '' : ', veli tel. $phone'}',
             (ctx) async => ctx.created[token] = await ctx.db.addChild(
-              fullName: real,
+              fullName: token,
               status: status,
               guardianPhone: phone,
             ),
@@ -605,8 +617,8 @@ class _Session {
       )
       .key;
 
-  String _codeOf(String? childId) =>
-      kids.where((k) => k.id == childId).firstOrNull?.code ?? 'kayıtsız';
+  String _refOf(String childId) =>
+      _refs.entries.firstWhere((e) => e.value == childId).key;
 
   Future<String> _listAppointments(Map<String, dynamic> i) async {
     final from = _date(i['from']);
@@ -619,9 +631,7 @@ class _Session {
         if (childId == null || v.appointment.childId == childId)
           {
             'kod': _ref(v.appointment.id),
-            'cocuk': v.child == null
-                ? ps.hide(v.displayName) // kayıtsız aile adı da gizlenir
-                : _codeOf(v.child!.id),
+            'cocuk': v.child == null ? v.displayName : _refOf(v.child!.id),
             'zaman': DateFormat(
               "yyyy-MM-dd'T'HH:mm EEEE",
               'tr_TR',
@@ -651,7 +661,7 @@ class _Session {
         .reversed
         .take(3);
     return jsonEncode({
-      'kod': k.code,
+      'ad': _refOf(id),
       'durum': k.status.label,
       'bakiye_tl': acc.balance,
       'pakette_kalan_seans': acc.sessionsLeft,
@@ -665,8 +675,7 @@ class _Session {
             'kod': _ref(a.id),
             'tarih': _iso.format(a.startsAt),
             'durum': a.status.label,
-            // Notlarda geçen isimler de gizlenir.
-            if (a.note.isNotEmpty) 'not': ps.hide(a.note),
+            if (a.note.isNotEmpty) 'not': a.note,
           },
       ],
       'gelecek_randevular': [

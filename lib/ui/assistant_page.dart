@@ -66,9 +66,7 @@ class _AssistantPageState extends State<AssistantPage> {
         .catchError((_) => false);
     if (_speechReady != true) {
       setState(
-        () => _error = Platform.isWindows
-            ? 'Mikrofon başlatılamadı. Metin kutusuna tıklayıp Win + H ile Windows diktesini kullanın.'
-            : 'Mikrofon ya da konuşma tanıma izni verilmedi. Sistem Ayarları > Gizlilik bölümünden izin verin.',
+        () => _error = 'Mikrofon ya da konuşma tanıma izni verilmedi. Sistem Ayarları > Gizlilik bölümünden izin verin.',
       );
       return;
     }
@@ -181,8 +179,7 @@ class _AssistantPageState extends State<AssistantPage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final micAvailable =
-        Platform.isIOS || Platform.isMacOS || Platform.isWindows;
+    final micAvailable = Platform.isIOS || Platform.isMacOS;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Asistan'),
@@ -215,9 +212,8 @@ class _AssistantPageState extends State<AssistantPage> {
                 border: const OutlineInputBorder(),
                 labelText: 'Ne yapalım?',
                 hintText: 'Örn: Ali için 15 Aralık saat 12\'ye randevu oluştur. Aile 2500 lira nakit ödedi. Son durumunu göster.',
-                helperText: Platform.isWindows
-                    ? 'Konuşmak için mikrofona basın ya da metin kutusuna tıklayıp Win + H. Göndermek: Ctrl + Enter'
-                    : 'Konuşmak için mikrofona basın. Göndermek: ${Platform.isMacOS ? '⌘' : 'Ctrl'} + Enter',
+                helperText:
+                    'Konuşmak için mikrofona basın. Göndermek: ${Platform.isMacOS ? '⌘' : 'Ctrl'} + Enter',
                 helperMaxLines: 2,
               ),
             ),

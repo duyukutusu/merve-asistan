@@ -52,11 +52,9 @@ void main() {
       final db = await tester.runAsync(seeded);
       await pumpApp(tester, db!, size);
 
-      // Uygulama asistan ekranıyla açılır.
-      expect(find.text('Ne yapalım?'), findsOneWidget);
-      await tester.tap(find.text('Takvim').last);
-      await tester.pumpAndSettle();
+      // Uygulama takvimle açılır; asistan menüde yok.
       expect(find.text('Hafta'), findsOneWidget);
+      expect(find.text('Asistan'), findsNothing);
       expect(find.textContaining('Deneme Çocuk'), findsOneWidget);
       expect(find.textContaining('Yeni Aile'), findsOneWidget);
       expect(find.byTooltip('Haftayı yazdır'), findsOneWidget);
@@ -85,7 +83,8 @@ void main() {
 
       await tester.tap(find.text('Ödemeler').last);
       await tester.pumpAndSettle();
-      expect(find.textContaining('toplam 25.000 ₺ alacak'), findsOneWidget);
+      expect(find.text('Bekleyen alacak'), findsOneWidget);
+      expect(find.text('25.000 ₺'), findsWidgets);
 
       await tester.runAsync(db.close);
     });

@@ -21,17 +21,6 @@ class _DocumentsPageState extends State<DocumentsPage> {
   Widget build(BuildContext context) {
     final db = DbScope.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Belgeler'),
-        actions: [
-          FilterChip(
-            label: const Text('Yalnızca eksikler'),
-            selected: _onlyMissing,
-            onSelected: (v) => setState(() => _onlyMissing = v),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
       body: StreamBuilder<List<ChildrenData>>(
         stream: db.watchChildren(),
         builder: (context, kidsSnap) => StreamBuilder(
@@ -42,43 +31,91 @@ class _DocumentsPageState extends State<DocumentsPage> {
                 .map((k) => (k, documentRowsFor(docsSnap.data?[k.id])))
                 .where((e) => !_onlyMissing || e.$2.any((r) => r.isMissing))
                 .toList();
-            if (kidsSnap.hasData && kids.isEmpty) {
-              return Center(
-                child: Text(
-                  _onlyMissing
-                      ? 'Eksik belgesi olan aile yok.'
-                      : 'Henüz kayıt yok.',
-                ),
-              );
-            }
-            return ListView.separated(
-              padding: const EdgeInsets.all(12),
-              itemCount: kids.length,
-              separatorBuilder: (_, _) => const Divider(),
-              itemBuilder: (context, i) {
-                final (k, rows) = kids[i];
-                final shown = _onlyMissing
-                    ? rows.where((r) => r.isMissing)
-                    : rows;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${k.fullName} · ${k.code}',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final r in shown)
-                          DocumentChip(childId: k.id, row: r),
-                      ],
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PageHeader(
+                  title: 'Belgeler',
+                  subtitle: kidsSnap.hasData
+                      ? (_onlyMissing
+                            ? '${kids.length} ailenin eksik belgesi var'
+                            : '${kids.length} aile')
+                      : null,
+                  actions: [
+                    FilterChip(
+                      label: const Text('Yalnızca eksikler'),
+                      selected: _onlyMissing,
+                      onSelected: (v) => setState(() => _onlyMissing = v),
                     ),
                   ],
-                );
-              },
+                ),
+                Expanded(
+                  child: kidsSnap.hasData && kids.isEmpty
+                      ? Center(
+                          child: Text(
+                            _onlyMissing
+                                ? 'Eksik belgesi olan aile yok.'
+                                : 'Henüz kayıt yok.',
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: pagePadding(context),
+                          itemCount: kids.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, i) {
+                            final (k, rows) = kids[i];
+                            final shown = _onlyMissing
+                                ? rows.where((r) => r.isMissing)
+                                : rows;
+                            return Panel(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Initials(k.fullName, size: 36),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        InkWell(
+                                          onTap: () => openChild(context, k.id),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 6,
+                                            ),
+                                            child: Text(
+                                              k.fullName,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleSmall,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Wrap(
+                                          spacing: 6,
+                                          runSpacing: 6,
+                                          children: [
+                                            for (final r in shown)
+                                              DocumentChip(
+                                                childId: k.id,
+                                                row: r,
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             );
           },
         ),

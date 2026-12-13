@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Claude API anahtarını işletim sisteminin güvenli deposunda tutar
-/// (Mac/iPhone: Anahtar Zinciri, Windows: Kimlik Bilgileri Yöneticisi).
+/// (Mac/iPhone: Anahtar Zinciri).
 /// Veritabanına ya da repoya yazılmaz.
 class ApiKeyStore {
   static const _key = 'anthropic_api_key';
