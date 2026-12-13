@@ -6,6 +6,7 @@ import '../data/enums.dart';
 import '../data/portal_import.dart';
 import 'assistant_page.dart';
 import 'common.dart';
+import 'portal_sync.dart';
 
 /// Fiyat listesi ve kurallar. Fiyat değişikliği yalnızca bundan sonra
 /// satılan paketleri ve yazılan seans ücretlerini etkiler.
@@ -48,10 +49,12 @@ class SettingsPage extends StatelessWidget {
             ),
             onTap: () => showApiKeyDialog(context),
           ),
+          const Divider(),
+          const PortalSection(),
           ListTile(
             leading: const Icon(Icons.download),
             title: const Text('Veli portalından içe aktar'),
-            subtitle: const Text('Portaldan indirilen dosyayı seç'),
+            subtitle: const Text('Portaldan elle indirilen dosyayı seç'),
             onTap: () => _importPortal(context),
           ),
         ],
